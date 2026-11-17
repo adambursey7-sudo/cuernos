@@ -1,13 +1,14 @@
 // Biblioteca (opción A de Adam, 30/10): ramas arriba, buscador siempre a la vista, favoritos y los filtros en una hoja.
 // Tres ramas a la vista (Jugadas, Ejercicios, Recursos); Mis ejercicios y Pedir a Claude son botones dentro de Ejercicios.
 import { useState } from 'react';
+import { Libro } from '../imprimir/Libro';
 import { useHoja } from '../ui/useHoja';
 import { formatos, todosLosEjercicios, type Filtro } from '../ejercicios/ejercicios';
 import { alternarFavorito, leerFavoritos } from '../favoritos';
 import type { Ejercicio as EjercicioIA } from '../recursos/guardarEjercicioIA';
 import type { Cuestionario } from '../recursos/ia';
 import type { Recurso } from '../recursos/recursos';
-import { DIFICULTADES, FAMILIAS, NIVELES, type Dificultad } from '../sistemas/tipos';
+import { DEFENSAS_RIVAL, DIFICULTADES, FAMILIAS, NIVELES, type Dificultad } from '../sistemas/tipos';
 import { Chips, Ejercicios } from './Ejercicios';
 import { Sistemas, type FiltroJugadas } from './Sistemas';
 import { VistasEjercicios, type Vista } from './VistasEjercicios';
@@ -40,6 +41,7 @@ export function Biblioteca({ rama, cambiar, abrir, abrirEjercicio, crear, retoca
   const [q, setQ] = useState('');
   const [soloFavoritos, setSoloFavoritos] = useState(false);
   const [hoja, setHoja] = useState(false);
+  const [libro, setLibro] = useState(false);
   const refHoja = useHoja<HTMLDivElement>(hoja, () => setHoja(false));
   const [favoritos, setFavoritos] = useState(leerFavoritos);
   const [jugadas, setJugadas] = useState<FiltroJugadas>({});
@@ -52,6 +54,7 @@ export function Biblioteca({ rama, cambiar, abrir, abrirEjercicio, crear, retoca
   const todos = todosLosEjercicios();
   const sistemas = [...new Map(todos.map((e) => [e.sistema.id, e.sistema.nombre])).entries()].map(([id, nombre]) => ({ id, nombre }));
 
+  if (libro) return <Libro ids={favoritos.filter((f) => f.startsWith('j:')).map((f) => f.slice(2))} nivel={jugadas.nivel ?? 'cadete'} volver={() => setLibro(false)} />;
   return (
     <>
       <header className="cabecera-app">
@@ -74,6 +77,7 @@ export function Biblioteca({ rama, cambiar, abrir, abrirEjercicio, crear, retoca
           <button className={soloFavoritos ? 'boton-filtro on' : 'boton-filtro'} aria-pressed={soloFavoritos} onClick={() => setSoloFavoritos(!soloFavoritos)}>
             Favoritos
           </button>
+          {rama === 'jugadas' && soloFavoritos && <button className="boton-filtro" onClick={() => setLibro(true)}>Mi libro</button>}
           <button className={activos ? 'boton-filtro on' : 'boton-filtro'} aria-haspopup="dialog" onClick={() => setHoja(true)}>
             Filtros{activos ? ` · ${activos}` : ''}
           </button>
@@ -101,6 +105,7 @@ export function Biblioteca({ rama, cambiar, abrir, abrirEjercicio, crear, retoca
                 <Chips etiqueta="Libro de jugadas" todos="Todas" opciones={FAMILIAS} valor={jugadas.familia} cambiar={(familia) => setJugadas({ ...jugadas, familia })} />
                 <Chips etiqueta="Esta semana" todos="Todas" opciones={[{ id: 'si' as const, nombre: 'Solo las de esta semana' }]} valor={jugadas.semana ? 'si' : undefined} cambiar={(v) => setJugadas({ ...jugadas, semana: v === 'si' })} />
                 <Chips etiqueta="Nivel del equipo" todos="Cualquier nivel" opciones={NIVELES} valor={jugadas.nivel} cambiar={(nivel) => setJugadas({ ...jugadas, nivel })} />
+                <Chips etiqueta="Contra qué defensa" todos="Cualquiera" opciones={DEFENSAS_RIVAL} valor={jugadas.defensa} cambiar={(defensa) => setJugadas({ ...jugadas, defensa })} />
                 <Chips etiqueta="Dificultad" todos="Cualquiera" opciones={DIFICULTADES.map((d) => ({ id: String(d.id), nombre: d.nombre }))} valor={jugadas.dificultad ? String(jugadas.dificultad) : undefined} cambiar={(d) => setJugadas({ ...jugadas, dificultad: d ? (Number(d) as Dificultad) : undefined })} />
               </>
             ) : (

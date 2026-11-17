@@ -3,8 +3,9 @@ import { Pista } from '../pizarra/Pista';
 import { JugadaVideo } from './JugadaVideo';
 import { coincide } from '../favoritos';
 import { todosLosSistemas } from '../sistemas/almacen';
+import { rindeContra } from '../sistemas/defensas';
 import { alternarSemana, leerSemana } from '../sistemas/libro';
-import { type Dificultad, type Familia, type Nivel, type Sistema, FAMILIAS, NIVELES } from '../sistemas/tipos';
+import { type DefensaRival, type Dificultad, type Familia, type Nivel, type Sistema, FAMILIAS, NIVELES } from '../sistemas/tipos';
 
 const nombreNivel = (id: string) => NIVELES.find((n) => n.id === id)?.nombre ?? id;
 const orden = (n: Nivel) => NIVELES.findIndex((x) => x.id === n);
@@ -15,6 +16,8 @@ export interface FiltroJugadas {
   familia?: Familia;
   semana?: boolean;
   dificultad?: Dificultad;
+  /** Contra qué defensa del rival rinde la jugada. */
+  defensa?: DefensaRival;
 }
 
 /** Grupo del libro en el que sale una jugada: su familia, o ataque/defensa si no tiene. */
@@ -66,11 +69,12 @@ export function Sistemas({ abrir, crear, q, soloFavoritos, filtro, favoritos, al
   const abierto = !!(q || soloFavoritos || Object.values(filtro).some(Boolean));
   const lista = todosLosSistemas().filter(
     (s) =>
-      coincide(q, s.nombre, s.idea, s.contra) &&
+      coincide(q, s.nombre, ...(s.otrosNombres ?? []), s.idea, s.contra) &&
       (!soloFavoritos || favoritos.includes(`j:${s.id}`)) &&
       (!filtro.tipo || s.tipo === filtro.tipo) &&
       (!filtro.familia || s.familia === filtro.familia) &&
       (!filtro.semana || semana.includes(s.id)) &&
+      (!filtro.defensa || rindeContra(s, filtro.defensa)) &&
       (!filtro.dificultad || s.dificultad === filtro.dificultad) &&
       (!filtro.nivel || orden(s.nivelMinimo) <= orden(filtro.nivel)),
   );

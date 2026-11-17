@@ -6,7 +6,7 @@ import { Pista } from '../pizarra/Pista';
 import { SelectorNumeros } from '../pizarra/SelectorNumeros';
 import { useJugada } from '../pizarra/useJugada';
 import { borrarMio } from '../sistemas/almacen';
-import { DIFICULTADES, NIVELES, type Nivel, type Sistema as SistemaDatos } from '../sistemas/tipos';
+import { DEFENSAS_RIVAL, DIFICULTADES, NIVELES, type Nivel, type Sistema as SistemaDatos } from '../sistemas/tipos';
 import { Ficha } from '../imprimir/Ficha';
 import { AnadirASesion } from './AnadirASesion';
 import { fichaParaSesion } from '../recursos/fichaDeJugada';
@@ -36,7 +36,7 @@ function guardarDefensa(si: boolean) {
 }
 
 /** Sistemas con varias lecturas (Princeton): un botón por lectura y la pista cambia a sus pasos. */
-export function Sistema(props: { s: SistemaDatos; pasoInicial?: number; volver: () => void; editar: (base: SistemaDatos) => void }) {
+export function Sistema(props: { s: SistemaDatos; pasoInicial?: number; volver: () => void; editar: (base: SistemaDatos) => void; abrirEjercicio?: (id: string) => void }) {
   const lecturas = props.s.lecturasPista;
   const [lectura, setLectura] = useState(0);
   if (!lecturas || lecturas.length === 0) return <SistemaPantalla {...props} />;
@@ -60,7 +60,7 @@ export function Sistema(props: { s: SistemaDatos; pasoInicial?: number; volver: 
   return <SistemaPantalla key={actual.nombre} {...props} s={{ ...props.s, pasos: actual.pasos }} botones={botones} />;
 }
 
-function SistemaPantalla({ s, pasoInicial = 0, volver, editar, botones }: { s: SistemaDatos; pasoInicial?: number; volver: () => void; editar: (base: SistemaDatos) => void; botones?: ReactNode }) {
+function SistemaPantalla({ s, pasoInicial = 0, volver, editar, botones, abrirEjercicio }: { s: SistemaDatos; pasoInicial?: number; volver: () => void; editar: (base: SistemaDatos) => void; botones?: ReactNode; abrirEjercicio?: (id: string) => void }) {
   const [borrando, setBorrando] = useState(false);
   const total = s.pasos.length;
   const niveles = NIVELES.slice(NIVELES.findIndex((n) => n.id === s.nivelMinimo));
@@ -206,8 +206,19 @@ function SistemaPantalla({ s, pasoInicial = 0, volver, editar, botones }: { s: S
         <h2>Errores típicos</h2>
         <ul>{s.errores.map((e) => <li key={e}>{e}</li>)}</ul>
         {s.variantes && s.variantes.length > 0 && (<><h2>Variantes</h2><ul>{s.variantes.map((e) => <li key={e}>{e}</li>)}</ul></>)}
-        <h2>Ejercicios</h2>
-        <ul>{s.ejercicios.map((e) => <li key={e}>{e}</li>)}</ul>
+        {(s.defensas || s.sufre) && (
+          <>
+            <h2>Contra qué defensa</h2>
+            {s.defensas && s.defensas.bien.length > 0 && <p>Funciona contra: {s.defensas.bien.map((d) => DEFENSAS_RIVAL.find((x) => x.id === d)?.nombre.toLowerCase()).join(', ')}.</p>}
+            {s.sufre && <p>Sufre: {s.sufre}</p>}
+          </>
+        )}
+        <h2>Ejercicios para trabajarlo</h2>
+        <ul>
+          {s.ejercicios.map((e, i) => (
+            <li key={e}>{abrirEjercicio ? <button className="enlace" onClick={() => abrirEjercicio(`${s.id}~${i}`)}>{e}</button> : e}</li>
+          ))}
+        </ul>
         <p className="pie">{s.tipo === 'defensa' ? `Se usa contra ${s.contra}.` : `Contra defensa ${s.contra}.`}{s.dificultad ? ` Dificultad: ${DIFICULTADES.find((d) => d.id === s.dificultad)?.nombre.toLowerCase()}.` : ''}</p>
         {s.revisar && <p className="aviso">Borrador por revisar. Fuente: {s.fuente}</p>}
       </div>

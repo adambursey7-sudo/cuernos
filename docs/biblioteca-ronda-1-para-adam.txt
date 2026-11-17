@@ -1,0 +1,42 @@
+BIBLIOTECA DE JUGADAS - RONDA 1 (17/11/2026) - PARA VALIDAR A MANO
+Rama loop/biblioteca (carpeta C:\dev\baloncesto-t-biblioteca). Sin unir a main, sin publicar, sin push.
+Todo va con revisar: true. Marca en cada una si te parece bien o qué cambiar.
+
+NUEVAS (10)                                    FUENTES (2 o mas salvo donde se dice)
+ 1 Ataque contra zona 1-3-1 (2 lecturas)       Breakthrough Basketball (Sean Miller vs 1-3-1) + Basketball for Coaches (16 estrategias). Puntos del dibujo: nuestros.
+ 2 Ataque contra zona 3-2                      Basketball for Coaches (17 estrategias) + Hoops Addict. FUENTE DEBIL para la secuencia: adaptada, criterio propio.
+ 3 Cortina para un tirador (3 lecturas)        Breakthrough Basketball (3 ways to attack down screens) + Hoop Student + Coach's Clipboard.
+ 4 Bloqueo cruzado al poste bajo               Hoop Student + Breakthrough + Coach's Clipboard (concepto). Dibujo nuestro.
+ 5 Pick and roll: leer la cobertura (3 lect.)  The Hoops Geek (7 estrategias) + Breakthrough «Executing the pick and roll».
+ 6 Saque de banda contra zona: sobrecarga      Breakthrough (SLOB) + Coaching Toolbox (NCAA Zone SLOBs) + Drills & Plays. Secuencia nuestra.
+ 7 Saque de fondo contra presion               FIBA WABC + Breakthrough (press break juvenil) + Coach AD. Colocacion de 5 puestos: criterio propio.
+ 8 Final de cuarto: dos por uno                SOLO CRITERIO PROPIO. Ninguna fuente de entrenadores lo desarrolla. Decide tu el tiempo (28-40 s) y la categoria.
+ 9 Zona 2-1-2 (defensa)                        Basketball for Coaches + Hoop Student + Coach's Clipboard.
+10 Defensa del lado debil: posiciones (shell)  Coach's Clipboard + HoopsBasket + Hoop Student + Basketball for Coaches.
+
+QUE MIRAR EN CADA UNA
+ - Que el nombre y los otros nombres sean los que usas.
+ - Los pasos de la pizarra (quien se mueve y a donde) y las lecturas.
+ - «Cuando no usarlo» y «Contra que defensa funciona / sufre».
+ - Dorsales: solo numeros, ningun nombre ni foto.
+
+PENDIENTE QUE SIGUE ABIERTO
+ - Validar los 20 sistemas de la tanda anterior y «Mano a mano» de Princeton.
+ - Los existentes (32) no tienen aun el campo «defensas»: el filtro «Contra que defensa» los deduce del texto de «contra».
+
+NUEVO EN LA APP
+ - Buscador: tambien busca por otros nombres (p. ej. «down screen», «shell drill», «pin-down»).
+ - Filtro «Contra que defensa» (individual, zona, presion) en Filtros.
+ - Ficha: «Contra que defensa» y «Ejercicios para trabajarlo», cada ejercicio enlazado a su pantalla.
+ - «Mi libro»: en Favoritos aparece el boton Mi libro: un folio por jugada, para imprimir o guardar PDF.
+
+CAMBIOS TECNICOS
+ - src/sistemas/datosBiblioteca2.ts (10 fichas), tipos (otrosNombres, defensas, sufre), defensas.ts, Libro.tsx, Papel (Ficha.tsx).
+ - Pruebas: 513 en verde; tsc y build bien. Nuevas pruebas: nadie a menos de 4 dm de otro en ningun instante, cada pase sale de quien tiene el balon, nombres sin repetir.
+
+MEJORAS PARA EL PROXIMO LOOP
+ - Ronda 2: ataque a individual (Triangle, Dribble Drive, 5-out, Set, Horns), transicion secundaria, ataque temprano, ataque a la presion, saque de fondo contra zona, final ganando/perdiendo, zona 1-2-2, match-up, box-and-1.
+ - Rellenar «defensas» (bien/mal) y «otrosNombres» en las 32 fichas anteriores.
+ - Fuente con PDF de federaciones (FEB/FIBA) que la herramienta no abre: pedirte los PDF para leerlos.
+ - Modo libro: elegir nivel por jugada y portada con indice.
+ - Aviso por Telegram: no hay herramienta en esta sesion; envialo tu o dime como.

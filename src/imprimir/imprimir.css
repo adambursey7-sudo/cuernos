@@ -43,3 +43,10 @@
   .folio-tarjetas:last-child { break-after: auto; }
   .carta p { font-size: 8.5pt; }
 }
+
+/* Mi libro de jugadas: un folio por jugada. */
+.libro-folio { margin-bottom: 14px; }
+@media print {
+  .libro-folio { break-after: page; margin: 0; }
+  .libro-folio:last-child { break-after: auto; }
+}
