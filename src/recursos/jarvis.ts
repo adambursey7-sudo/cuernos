@@ -60,6 +60,8 @@ export function olvidarConexion(): void {
 }
 
 const SIN_JARVIS = 'No llego a Jarvis. ¿Está el PC encendido, con Jarvis abierto y Tailscale conectado en el móvil?';
+/** Sin red en el móvil no tiene sentido preguntar por el PC: se dice lo que pasa de verdad. */
+export const SIN_RED_JARVIS = 'No hay conexión. Pedir a Claude necesita internet; lo demás de la app sigue funcionando.';
 
 async function llamar(c: { url: string; token?: string }, ruta: string, cuerpo?: unknown, ms = 15000): Promise<Record<string, unknown>> {
   const ctl = new AbortController();
@@ -75,7 +77,7 @@ async function llamar(c: { url: string; token?: string }, ruta: string, cuerpo?:
       credentials: 'omit',
     });
   } catch {
-    throw new ErrorJarvis(SIN_JARVIS);
+    throw new ErrorJarvis(typeof navigator !== 'undefined' && navigator.onLine === false ? SIN_RED_JARVIS : SIN_JARVIS);
   } finally {
     clearTimeout(corte);
   }

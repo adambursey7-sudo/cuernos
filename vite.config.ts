@@ -11,7 +11,8 @@ export default defineConfig(({ mode }) => ({
     VitePWA({
       registerType: 'prompt', // la versión nueva se descarga y se avisa: se aplica cuando el entrenador pulsa «Actualizar»
       injectRegister: false, // lo registra src/main.tsx, que busca versión nueva al volver a la app
-      workbox: { clientsClaim: true, globPatterns: ['**/*.{js,css,html,svg,png,jpg,webp,woff,woff2}'] },
+      // «mjs»: el trabajador de pdf.js; sin él, importar la plantilla desde un PDF fallaba sin conexión.
+      workbox: { clientsClaim: true, globPatterns: ['**/*.{js,mjs,css,html,svg,png,jpg,webp,woff,woff2}'] },
       manifest: {
         name: 'Horns',
         short_name: 'Horns',
