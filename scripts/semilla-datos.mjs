@@ -1,6 +1,9 @@
 // Datos de prueba grandes para las pruebas en el navegador (rendimiento, sin conexión, flujos). Todo inventado.
 // En la versión compilada solo valen los usuarios de verdad (el acceso es de mentira y no sale del móvil).
-export const ACCESO = process.env.HORNS_USUARIO ?? 'Benja';
+import { readFileSync } from 'node:fs';
+// Se toma el primer usuario de src/Acceso.tsx (o HORNS_USUARIO) para no repetir aquí ningún nombre.
+const usuarioDeAcceso = () => readFileSync(new URL('../src/Acceso.tsx', import.meta.url), 'utf8').match(/USUARIOS[^{]*\{\s*(\w+):/)?.[1];
+export const ACCESO = process.env.HORNS_USUARIO ?? usuarioDeAcceso() ?? 'prueba';
 
 /** Datos de prueba inventados, con la forma con la que la app los guarda en localStorage. */
 export function semilla(jugadas = 400, plantilla = 30, acceso = ACCESO) {
