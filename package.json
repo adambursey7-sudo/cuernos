@@ -9,7 +9,8 @@
     "build:pages": "tsc --noEmit && vite build --mode pages",
     "preview": "vite preview --host",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "e2e": "vite build && node scripts/e2e-flujos.mjs"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "^5.2.5",
