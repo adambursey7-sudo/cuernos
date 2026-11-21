@@ -22,6 +22,8 @@ export function Chips<T extends string>({ etiqueta, todos, opciones, valor, camb
 }) {
   return (
     <div className="niveles filtro" role="group" aria-label={etiqueta}>
+      {/* Se ve qué pregunta cada fila («Cualquiera» sale en varias); el lector ya lo oye en el nombre del grupo. */}
+      <span className="rotulo-chips" aria-hidden="true">{etiqueta}</span>
       <button className={valor ? 'chip' : 'chip on'} aria-pressed={!valor} onClick={() => cambiar(undefined)}>{todos}</button>
       {opciones.map((o) => (
         <button key={o.id} className={o.id === valor ? 'chip on' : 'chip'} aria-pressed={o.id === valor} onClick={() => cambiar(o.id === valor ? undefined : o.id)}>

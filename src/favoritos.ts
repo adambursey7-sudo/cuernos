@@ -10,6 +10,9 @@ export function alternarFavorito(lista: string[], id: string): string[] {
   return nueva;
 }
 
+/** Las jugadas favoritas (sin los ejercicios), en el orden en que se marcaron: son las que entran en «Mi libro». */
+export const jugadasFavoritas = (lista: string[]): string[] => lista.filter((f) => f.startsWith('j:')).map((f) => f.slice(2));
+
 /** Guarda la lista entera (al cargar una copia). Devuelve false si el móvil no deja. */
 export const guardarFavoritos = (lista: string[]): boolean => guardarLista('favoritos', lista);
 

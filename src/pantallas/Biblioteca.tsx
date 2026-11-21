@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Libro } from '../imprimir/Libro';
 import { useHoja } from '../ui/useHoja';
 import { formatos, todosLosEjercicios, type Filtro } from '../ejercicios/ejercicios';
-import { alternarFavorito, leerFavoritos } from '../favoritos';
+import { alternarFavorito, jugadasFavoritas, leerFavoritos } from '../favoritos';
 import type { Ejercicio as EjercicioIA } from '../recursos/guardarEjercicioIA';
 import type { Cuestionario } from '../recursos/ia';
 import type { Recurso } from '../recursos/recursos';
@@ -54,7 +54,8 @@ export function Biblioteca({ rama, cambiar, abrir, abrirEjercicio, crear, retoca
   const todos = todosLosEjercicios();
   const sistemas = [...new Map(todos.map((e) => [e.sistema.id, e.sistema.nombre])).entries()].map(([id, nombre]) => ({ id, nombre }));
 
-  if (libro) return <Libro ids={favoritos.filter((f) => f.startsWith('j:')).map((f) => f.slice(2))} nivel={jugadas.nivel ?? 'cadete'} volver={() => setLibro(false)} />;
+  const delLibro = jugadasFavoritas(favoritos);
+  if (libro) return <Libro ids={delLibro} nivel={jugadas.nivel ?? 'cadete'} volver={() => setLibro(false)} />;
   return (
     <>
       <header className="cabecera-app">
@@ -77,7 +78,7 @@ export function Biblioteca({ rama, cambiar, abrir, abrirEjercicio, crear, retoca
           <button className={soloFavoritos ? 'boton-filtro on' : 'boton-filtro'} aria-pressed={soloFavoritos} onClick={() => setSoloFavoritos(!soloFavoritos)}>
             Favoritos
           </button>
-          {rama === 'jugadas' && soloFavoritos && <button className="boton-filtro" onClick={() => setLibro(true)}>Mi libro</button>}
+          {rama === 'jugadas' && soloFavoritos && delLibro.length > 0 && <button className="boton-filtro" onClick={() => setLibro(true)}>Mi libro</button>}
           <button className={activos ? 'boton-filtro on' : 'boton-filtro'} aria-haspopup="dialog" onClick={() => setHoja(true)}>
             Filtros{activos ? ` · ${activos}` : ''}
           </button>

@@ -58,7 +58,7 @@ main { flex: 1; width: 100%; max-width: 560px; margin: 0 auto; }
 
 /* sistema */
 .cabecera { display: flex; align-items: center; gap: 10px; }
-.atras { width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--superficie); font-size: 1.8rem; line-height: 1; padding-bottom: 4px; }
+.atras { flex: none; width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--superficie); font-size: 1.8rem; line-height: 1; padding-bottom: 4px; }
 .nombre-sistema { font: 900 2rem/0.95 var(--display); margin: 0; text-transform: uppercase; }
 .niveles { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
 .chip { flex: none; padding: 7px 14px; border-radius: 999px; border: 1.5px solid var(--tenue); background: none; font-size: 0.92rem; }
@@ -72,6 +72,8 @@ main { flex: 1; width: 100%; max-width: 560px; margin: 0 auto; }
 .marcador-fila { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
 .extras { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; padding-bottom: 6px; }
 .extras .chip { padding-inline: 11px; }
+/* Ningún botón de chip (✕, 1×, ⛶…) es más estrecho que un dedo. */
+button.chip:not(.pequeno) { min-width: var(--toque); }
 
 /* modo presentación: la pista entera centrada; dos zonas invisibles para avanzar y retroceder */
 .presentacion { position: fixed; inset: 0; z-index: 20; background: var(--fondo); display: grid; place-items: center; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
@@ -288,6 +290,9 @@ main { flex: 1; width: 100%; max-width: 560px; margin: 0 auto; }
 .bloque .cuerpo { min-width: 0; background: var(--superficie); border-left: 6px solid var(--tipo); border-radius: var(--r-sm); padding: 10px 12px; display: grid; gap: 8px; align-content: start; }
 .titulo-bloque { background: none; border: none; padding: 0; text-align: left; font-weight: 700; color: var(--texto); }
 .titulo-bloque.perdido { color: var(--aviso); }
+/* El nombre del bloque se toca para abrir el ejercicio: la zona de toque crece hasta 44 px sin mover nada. */
+.titulo-bloque { position: relative; }
+.titulo-bloque::after { content: ''; position: absolute; inset: -9px 0; }
 .minutos { font: 900 1.3rem/1 var(--display); min-width: 3ch; text-align: center; }
 .chip.pequeno { padding: 4px 10px; font-size: 0.8rem; }
 .chip.pequeno.on { background: var(--tipo); border-color: var(--tipo); color: var(--sobre-tipo, #141a26); }
@@ -431,7 +436,11 @@ button.secundario { background: var(--superficie); color: var(--texto); }
 .intro-botones button { border: none; border-radius: var(--r-lg); padding: 8px 14px; background: rgba(0, 0, 0, .55); color: #fff8ee; font: 700 .95rem/1 var(--texto, inherit); }
 
 /* Biblioteca: buscador, favoritos y hoja de filtros */
-.busqueda { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+.busqueda { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.busqueda input { flex: 1 1 0; }
+.busqueda .boton-filtro { flex: none; }
+/* En el móvil el buscador va entero arriba (se lee lo que pide) y Favoritos, Mi libro y Filtros, debajo y del mismo ancho. */
+@media (max-width: 560px) { .busqueda input { flex-basis: 100%; } .busqueda .boton-filtro { flex: 1 1 0; } }
 .busqueda input { min-width: 0; min-height: 46px; padding: 0 16px; border: 1.5px solid var(--tenue); border-radius: 999px; background: var(--superficie); color: var(--texto); font: 1rem var(--body); }
 .busqueda input:focus-visible { outline: 2px solid var(--principal); outline-offset: 2px; }
 .boton-filtro { min-height: 46px; padding: 0 14px; border: 1.5px solid var(--tenue); border-radius: 999px; background: none; color: var(--texto); font: 700 0.92rem var(--body); white-space: nowrap; }
@@ -445,6 +454,7 @@ button.secundario { background: var(--superficie); color: var(--texto); }
 .hoja { width: 100%; max-height: 80dvh; overflow-y: auto; display: grid; gap: 14px; padding: 18px 16px max(20px, env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: var(--fondo); border-top: 3px solid var(--principal); animation: sube 0.22s ease-out; }
 .hoja-cabeza { display: flex; justify-content: space-between; align-items: center; }
 .hoja .niveles { flex-wrap: wrap; overflow: visible; }
+.rotulo-chips { flex-basis: 100%; font: 800 0.72rem/1 var(--display); text-transform: uppercase; letter-spacing: 0.08em; color: var(--tenue); margin-top: 2px; }
 @keyframes sube { from { transform: translateY(40px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .hoja { animation: none; } }
 .asistencia { display: grid; gap: 8px; padding: 0 6px 6px; }
@@ -597,6 +607,8 @@ select#fi-sis { width: 100%; padding: 10px 12px; border-radius: var(--r-sm); bor
 .rot-casilla { width: 100%; min-height: 44px; border-radius: var(--r-sm); border: 1.5px solid var(--tenue); background: none; font-size: 1.1rem; color: var(--tenue); }
 .rot-casilla.on { background: var(--principal); border-color: var(--principal); color: var(--sobre-principal); }
 .rot-casilla:disabled { opacity: 0.35; }
+/* La celda de la tabla envuelve al botón (un botón no puede ser celda): ocupa todo el hueco. */
+.rot-celda { width: 100%; display: grid; }
 .rot-pie { font-size: 0.85rem; }
 .rot-ok { color: var(--ok-texto); }
 .rot-mal { color: var(--mal-texto); font-weight: 700; }
@@ -607,8 +619,6 @@ select#fi-sis { width: 100%; padding: 10px 12px; border-radius: var(--r-sm); bor
 .acceso-logo { width: 96px; transition: transform .5s; }
 .acceso-o { display: block; width: 100%; height: auto; }
 .acceso.entra .acceso-logo { animation: acceso-gira 3.2s cubic-bezier(.6, 0, .2, 1) forwards; }
-/* La celda de la tabla envuelve al botón (un botón no puede ser celda): ocupa todo el hueco. */
-.rot-celda { width: 100%; display: grid; }
 .acceso-titulo { font: 900 2.4rem/1 var(--display); margin: 0 0 6px; text-transform: uppercase; text-align: center; }
 .acceso-form { width: min(340px, 100%); display: grid; gap: 14px; }
 .acceso-form label { display: grid; gap: 6px; font-weight: 700; color: var(--tenue); }
@@ -771,6 +781,8 @@ button:active:not(:disabled) { transform: scale(0.97); }
 .jug-nombre { font-size: 0.66rem; line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tenue); padding: 0 2px; }
 .jug-datos { font-size: 0.72rem; line-height: 1.1; } .jug-datos b { font: 900 1.05rem/1 var(--display); }
 .jug-min { font-size: 0.68rem; color: var(--tenue); }
+/* En la jugadora elegida el fondo se tiñe: nombre y minutos en el color del texto para que se lean. */
+.jug.sel :is(.jug-nombre, .jug-min) { color: var(--texto); }
 .vivo-pad { display: grid; gap: 6px; }
 .fila-pad { display: grid; gap: 6px; }
 .fila-pad.puntos { grid-template-columns: repeat(3, 1fr); }
@@ -781,8 +793,6 @@ button:active:not(:disabled) { transform: scale(0.97); }
 .vivo-banquillo .banco { display: flex; flex-wrap: wrap; gap: 6px; }
 .ban { position: relative; touch-action: none; display: grid; justify-items: center; align-content: center; min-width: 52px; min-height: 52px; padding: 4px 8px; border-radius: var(--r-md); border: 2px solid var(--borde); background: var(--superficie); }
 .ban b { font: 900 1.3rem/1 var(--display); } .ban small { color: var(--tenue); font-size: 0.66rem; }
-/* En la jugadora elegida el fondo se tiñe: nombre y minutos en el color del texto para que se lean. */
-.jug.sel :is(.jug-nombre, .jug-min) { color: var(--texto); }
 .ban.sel { border-color: var(--principal); background: color-mix(in srgb, var(--principal) 20%, var(--superficie)); }
 .ban.fuera { opacity: 0.4; }
 .fantasma { position: fixed; z-index: 60; transform: translate(-50%, -130%); pointer-events: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--principal); color: var(--sobre-principal); font: 900 1.5rem/1 var(--display); box-shadow: var(--sombra-2); }
@@ -906,7 +916,11 @@ button:active:not(:disabled) { transform: scale(0.97); }
 .vivo-marcador .centro button { min-height: 44px; }
 .nueva { min-height: 44px; }
 .nombre-sesion, .busqueda input, .color input { min-height: 44px; }
-.color input { width: 44px; height: 44px; }
+/* Los campos de texto, del alto de un dedo como los botones. */
+input:is(:not([type]), [type='text'], [type='search'], [type='number'], [type='time'], [type='date'], [type='url'], [type='tel'], [type='email']), select { min-height: var(--toque); }
+.color input { width: 44px; height: 44px; flex: none; }
+/* «Otro color» junto a las muestras de color del equipo: del mismo tamaño que ellas. */
+.niveles input[type='color'] { width: 44px; height: 44px; flex: none; padding: 2px; }
 .fila-previa input[type='checkbox'], .marca-linea input { min-width: 24px; min-height: 24px; }
 /* Foco visible en todo lo que se puede teclear o tocar, no solo en botones */
 select:focus-visible, textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--principal); outline-offset: 2px; }
