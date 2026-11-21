@@ -4,28 +4,37 @@
 //  3. jugar un partido en directo: crear la temporada y el partido, empezar, cambios y marcador;
 //  4. la rotación: cambiar quién juega un cuarto, ver los minutos y que se guarda.
 // Cada vez empieza con la app vacía (solo una plantilla inventada), así se puede repetir. Sale con código 1 si algo falla.
-// Uso: `npm run e2e` (compila y prueba). A mano: node scripts/e2e-flujos.mjs [url] [carpeta de capturas]; si en la dirección
-// no contesta nadie, arranca él mismo `vite preview` en el puerto 5175 con lo compilado en dist/ y lo para al acabar.
+// Uso: `npm run e2e` (compila y prueba). A mano: node scripts/e2e-flujos.mjs [url] [carpeta de capturas]. Sin url
+// arranca su propio `vite preview` en 127.0.0.1:5175 con lo compilado en dist/ (y se para si el puerto ya está cogido).
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { semilla } from './semilla-datos.mjs';
+import { puertoLibre, elegirServidor, HOST, PUERTO } from './puerto-e2e.mjs';
 const { chromium } = await import(pathToFileURL((process.env.PLAYWRIGHT_CORE ?? 'C:/dev/e2e-herramientas/node_modules/playwright-core') + '/index.mjs').href);
-const [url = 'http://localhost:5175/', salida = join(tmpdir(), 'horns-e2e')] = process.argv.slice(2);
+const [urlArgumento, salida = join(tmpdir(), 'horns-e2e')] = process.argv.slice(2);
+const { url, propio } = elegirServidor(urlArgumento);
 mkdirSync(salida, { recursive: true });
 
-// Servidor: el que ya esté en marcha o uno propio de la versión compilada.
+// Servidor: sin dirección, siempre uno propio de NUESTRA versión compilada. Si el puerto ya está cogido (por ejemplo por
+// el preview de otra carpeta de trabajo) se para: si no, se probarían sus archivos. Con dirección, ese servidor tal cual.
 const contesta = () => fetch(url).then((r) => r.ok, () => false);
 let servidor;
-if (!(await contesta())) {
+if (propio) {
+  if (!(await puertoLibre(PUERTO, HOST))) {
+    console.error(`El puerto ${PUERTO} ya está ocupado (¿otro vite preview o dev en marcha?). Páralo, o pasa su dirección a mano si de verdad quieres probar ese servidor: node scripts/e2e-flujos.mjs http://${HOST}:${PUERTO}/`);
+    process.exit(1);
+  }
   const raiz = new URL('..', import.meta.url);
   if (!existsSync(new URL('dist/index.html', raiz))) { console.error('No hay versión compilada: ejecuta antes `npm run build` (o `npm run e2e`).'); process.exit(1); }
-  const puerto = new URL(url).port || '5175';
-  servidor = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', puerto, '--strictPort'], { stdio: 'ignore', cwd: raiz });
+  servidor = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', HOST, '--port', String(PUERTO), '--strictPort'], { stdio: 'ignore', cwd: raiz });
   for (let i = 0; i < 50 && !(await contesta()); i++) await new Promise((r) => setTimeout(r, 200));
   if (!(await contesta())) { servidor.kill(); console.error(`No arranca vite preview en ${url}`); process.exit(1); }
+} else if (!(await contesta())) {
+  console.error(`No contesta nadie en ${url}.`);
+  process.exit(1);
 }
 const pararServidor = () => { servidor?.kill(); };
 process.on('exit', pararServidor);
