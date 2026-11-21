@@ -11,7 +11,7 @@ import { tocar } from '../ui/tacto';
 import { MapaTiros, PanelMapa } from './MapaTiros';
 import { esTriple, tirosDeVivo } from './mapa';
 import {
-  CATEGORIAS, TEXTO, TIEMPOS_MUERTOS, arrancar, boxScore, cambiar, avisosDirecto, cuartoSiguiente, deshacer, enBonus, estaFuera, faltasEquipo, mejores, minutos, nombreCuarto, nuevoVivo, parar,
+  CATEGORIAS, TEXTO, TIEMPOS_MUERTOS, arrancar, boxScore, cambiar, avisosDirecto, cuartoSiguiente, deshacer, enBonus, estaFuera, faltasEquipo, mejores, minutos, nombresCortos, conGuiones, nombreCuarto, nuevoVivo, parar,
   reabrir, registrar, reloj, restante, segundosCuarto, terminar, type Jugada, type Partido, type Tipo,
 } from './vivo';
 
@@ -138,6 +138,7 @@ export function PartidoVivo({ eventoId, salir }: { eventoId: string; salir: () =
   const a = totalPuntos(p.directo);
   const fin = !!v.fin;
   const enPista = v.enPista.map((id) => nombreDe(roster, id)).filter((j): j is Jugadora => !!j);
+  const cortos = nombresCortos(enPista);
   const banquillo = roster.filter((j) => !v.enPista.includes(j.id)).sort((x, y) => (orden.get(x.id) ?? 0) - (orden.get(y.id) ?? 0));
   const avisos = avisosDirecto(enPista, (id) => estaFuera(p.directo, id, tope), banquillo.filter((j) => !estaFuera(p.directo, j.id, tope)).length, tope);
   const seg = segundosCuarto(v, ahora);
@@ -247,7 +248,7 @@ export function PartidoVivo({ eventoId, salir }: { eventoId: string; salir: () =
       </header>
 
       <section className="vivo-marcador" aria-label="Marcador">
-        <div className="eq"><span>{equipo!.nombre.slice(0, 14)}</span><b aria-label={`Nosotros ${a}`}>{a}</b></div>
+        <div className="eq"><span>{equipo!.nombre}</span><b aria-label={`Nosotros ${a}`}>{a}</b></div>
         <div className="centro">
           <span className="cuarto">{nombreCuarto(v.cuarto)}</span>
           <b className={`reloj${restante(v, ahora) <= 60 ? ' poco' : ''}`} role="timer" aria-label={`Quedan ${reloj(restante(v, ahora))}`}>{reloj(restante(v, ahora))}</b>
@@ -275,7 +276,7 @@ export function PartidoVivo({ eventoId, salir }: { eventoId: string; salir: () =
             <button key={j.id} data-pista={j.id} className={`jug${sel === j.id ? ' sel' : ''}${entrando ? ' destino' : ''}${fuera ? ' fuera' : l.f === tope - 1 ? ' peligro' : ''}`} aria-pressed={sel === j.id}
               onClick={() => (entrando ? cambio(entrando, j.id) : setSel(j.id))}>
               <span className="dorsal">{j.numero || '?'}</span>
-              <span className="jug-nombre">{j.nombre || 'Sin nombre'}</span>
+              <span className={(cortos[j.id] ?? '').length > 8 ? 'jug-nombre largo' : 'jug-nombre'} title={j.nombre || undefined}>{conGuiones(cortos[j.id] ?? '')}</span>
               <span className="jug-datos"><b>{l.p}</b> pts · {l.f} f</span>
               <span className="jug-min">{minutos(v.min[j.id] ?? 0)} min</span>
             </button>

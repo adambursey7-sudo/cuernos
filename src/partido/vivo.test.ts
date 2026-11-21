@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { avisosDirecto, arrancar, boxScore, cambiar, cuartoSiguiente, deshacer, enBonus, faltasEquipo, limpiarVivo, mejores, nombreCuarto, nuevoVivo, parar, registrar, restante, segundosCuarto, terminar, type Partido } from './vivo';
+import { avisosDirecto, arrancar, boxScore, cambiar, cuartoSiguiente, deshacer, enBonus, faltasEquipo, limpiarVivo, mejores, nombresCortos, conGuiones, nombreCuarto, nuevoVivo, parar, registrar, restante, segundosCuarto, terminar, type Partido } from './vivo';
 import { limpiarDirecto } from '../temporada/directo';
 import { limpiarTemporada, type Temporada } from '../temporada/temporada';
 
@@ -189,5 +189,26 @@ describe('avisos del directo', () => {
   });
   it('sin banquillo dice que se juega con menos', () => {
     expect(avisosDirecto(cinco.slice(0, 4), () => false, 0, 5)[0]).toContain('jugáis con 4');
+  });
+});
+
+describe('nombres cortos en pista', () => {
+  it('usa el nombre de pila y la inicial del apellido solo si dos coinciden', () => {
+    const r = nombresCortos([
+      { id: 'a', nombre: 'María de los Ángeles Fernández' }, { id: 'b', nombre: 'María José Ortiz' },
+      { id: 'c', nombre: 'Ejemplo Cuatro' }, { id: 'd', nombre: 'Guadalupe' }, { id: 'e', nombre: '  ' },
+    ]);
+    expect(r).toEqual({ a: 'María D.', b: 'María J.', c: 'Ejemplo', d: 'Guadalupe', e: 'Sin nombre' });
+  });
+  it('si también coincide la inicial, el nombre entero', () => {
+    expect(nombresCortos([{ id: 'a', nombre: 'Ana Ruiz' }, { id: 'b', nombre: 'Ana Rey' }])).toEqual({ a: 'Ana Ruiz', b: 'Ana Rey' });
+  });
+});
+
+describe('guiones para partir nombres largos', () => {
+  it('parte por sílabas solo las palabras largas', () => {
+    expect(conGuiones('Maximiliana')).toBe('Ma\u00ADxi\u00ADmi\u00ADlia\u00ADna');
+    expect(conGuiones('Guadalupe M.')).toBe('Gua\u00ADda\u00ADlu\u00ADpe M.');
+    expect(conGuiones('Ana')).toBe('Ana');
   });
 });

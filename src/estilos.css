@@ -600,7 +600,7 @@ select#fi-sis { width: 100%; padding: 10px 12px; border-radius: var(--r-sm); bor
 
 /* Rotación del partido (vuelta 6) */
 .rot-tabla { display: grid; gap: 6px; }
-.rot-fila { display: grid; grid-template-columns: 40px repeat(4, minmax(0, 1fr)) 56px; gap: 6px; align-items: center; justify-items: center; }
+.rot-fila { display: grid; grid-template-columns: 58px repeat(4, minmax(0, 1fr)) 56px; gap: 6px; align-items: center; justify-items: center; }
 .rot-cab { color: var(--tenue); font-size: 0.85rem; }
 .rot-fila .dorsal { width: 36px; height: 36px; font-size: 1.1rem; }
 .rot-fila.baja { opacity: 0.5; }
@@ -609,7 +609,7 @@ select#fi-sis { width: 100%; padding: 10px 12px; border-radius: var(--r-sm); bor
 .rot-casilla:disabled { opacity: 0.35; }
 /* La celda de la tabla envuelve al botón (un botón no puede ser celda): ocupa todo el hueco. */
 .rot-celda { width: 100%; display: grid; }
-.rot-pie { font-size: 0.85rem; }
+.rot-pie { font-size: 0.85rem; white-space: nowrap; }
 .rot-ok { color: var(--ok-texto); }
 .rot-mal { color: var(--mal-texto); font-weight: 700; }
 
@@ -753,10 +753,12 @@ button:active:not(:disabled) { transform: scale(0.97); }
 /* ===== Partido en directo (loop Pro, tramo 3) ===== */
 .vivo { position: fixed; inset: 0; z-index: 40; overflow-y: auto; overflow-x: hidden; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--e2); background: var(--fondo); padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); animation: entra var(--t-normal) var(--suave); }
 .vivo-cab { display: flex; align-items: center; gap: var(--e2); }
-.vivo-rival { flex: 1; font: 900 1.15rem/1 var(--display); text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* En el móvil el nombre del rival va en su propia fila, a todo el ancho, para que se lea entero */
+@media (max-width: 480px) { .vivo-cab { flex-wrap: wrap; } .vivo-cab .vivo-rival { order: 1; flex-basis: 100%; } .vivo-cab .atras + .vivo-rival + .chip { margin-left: auto; } }
+.vivo-rival { flex: 1; min-width: 0; font: 900 1.15rem/1.05 var(--display); text-transform: uppercase; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
 .vivo-marcador { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--e2); padding: var(--e3); border-radius: var(--r-lg); background: #0d0b09; color: #fff8ee; border: 1.5px solid var(--borde); box-shadow: var(--sombra-2); }
 .vivo-marcador .eq { display: grid; justify-items: center; gap: 2px; min-width: 0; }
-.vivo-marcador .eq > span:first-child { font: 800 0.7rem/1 var(--display); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vivo-marcador .eq > span:first-child { font: 800 0.7rem/1 var(--display); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; text-align: center; line-height: 1.15; }
 .vivo-marcador .eq b { font: 900 3.1rem/0.95 var(--display); font-variant-numeric: tabular-nums; color: var(--principal-vivo, var(--principal)); }
 .vivo-marcador .rival b { color: #fff8ee; }
 .vivo-marcador .centro { display: grid; justify-items: center; gap: 4px; }
@@ -778,7 +780,8 @@ button:active:not(:disabled) { transform: scale(0.97); }
 .jug.destino { border-style: dashed; border-color: var(--principal); }
 .jug.peligro { border-color: var(--aviso); } .jug.fuera { border-color: var(--defensa); opacity: 0.7; }
 .jug .dorsal { width: 40px; height: 40px; font-size: 1.3rem; }
-.jug-nombre { font-size: 0.66rem; line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tenue); padding: 0 2px; }
+.jug-nombre { font-size: 0.66rem; line-height: 1.15; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; hyphens: manual; color: var(--tenue); padding: 0 2px; }
+.jug-nombre.largo { font-size: 0.58rem; }
 .jug-datos { font-size: 0.72rem; line-height: 1.1; } .jug-datos b { font: 900 1.05rem/1 var(--display); }
 .jug-min { font-size: 0.68rem; color: var(--tenue); }
 /* En la jugadora elegida el fondo se tiñe: nombre y minutos en el color del texto para que se lean. */
