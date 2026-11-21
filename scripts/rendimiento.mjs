@@ -61,6 +61,8 @@ const RECORRIDOS = {
   'biblioteca-abrir-grupo': [{ tab: 'Biblioteca' }, { css: 'details.grupo-jugadas > summary' }],
   'biblioteca-favorito': [{ tab: 'Biblioteca' }, { css: 'details.grupo-jugadas > summary' }, { b: 'Favorito: Jugada de prueba 1' }],
   'mi-libro': [{ tab: 'Biblioteca' }, { b: 'Favoritos' }, { b: 'Mi libro', espera: '.libro-folio' }],
+  ejercicios: [{ tab: 'Biblioteca' }, { b: 'Ejercicios' }],
+  'sesion-nueva': [{ tab: 'Sesiones' }, { css: 'main button:has-text("+ Sesión de 90 minutos")' }, { b: '+ Añadir ejercicio' }],
   equipo: [{ tab: 'Equipo' }],
   rotacion: [{ tab: 'Equipo' }, { b: 'Rotación' }],
   sesiones: [{ tab: 'Sesiones' }],
