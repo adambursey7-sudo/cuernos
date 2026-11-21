@@ -7,6 +7,7 @@ import type { Sistema } from '../sistemas/tipos';
 import { validarEjercicio } from '../recursos/ejercicioIA';
 import { sacarFotogramas } from '../recursos/fotogramas';
 import { enviarVideo, esperar, leerConexion } from '../recursos/jarvis';
+import { Aviso, textoDeFallo } from '../ui/aviso';
 
 type Fase = 'elegir' | 'sacando' | 'esperando';
 
@@ -30,10 +31,10 @@ export function JugadaVideo({ volver, guardada }: { volver: () => void; guardada
       const id = await enviarVideo(con, fotos);
       const crudo = await esperar(con, id, () => cancelado.current);
       const r = validarEjercicio(crudo, nuevoId());
-      if (!r.ok) throw new Error(`Claude no ha podido dibujar la jugada (${r.motivo}). Prueba con un vídeo más claro o más corto.`);
+      if (!r.ok) throw new Aviso('Claude no ha conseguido dibujar la jugada. Prueba con un vídeo más claro o más corto.');
       setBorrador({ ...r.sistema, tipo: 'ataque', nivelMinimo: 'senior', borrador: true });
     } catch (e) {
-      if (!cancelado.current) setError(e instanceof Error ? e.message : 'No ha salido bien.');
+      if (!cancelado.current) setError(textoDeFallo(e, 'No ha salido bien. Inténtalo otra vez.'));
     } finally {
       setFase('elegir');
     }

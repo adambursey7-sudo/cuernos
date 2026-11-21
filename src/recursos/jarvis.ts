@@ -1,6 +1,7 @@
 // Conexión con Jarvis (el asistente del PC de Adam) para «Pedir a Claude». Horns no tiene servidor: habla con Jarvis
 // por Tailscale, con una clave propia que solo abre /api/horns/* (no el resto de Jarvis).
 // La clave se guarda solo en este móvil y NO entra en la copia de seguridad.
+import { Aviso } from '../ui/aviso';
 const CLAVE = 'horns.jarvis';
 
 export interface Conexion {
@@ -9,7 +10,7 @@ export interface Conexion {
   token: string;
 }
 
-export class ErrorJarvis extends Error {
+export class ErrorJarvis extends Aviso {
   constructor(mensaje: string, readonly reemparejar = false) {
     super(mensaje);
   }
@@ -88,7 +89,7 @@ async function llamar(c: { url: string; token?: string }, ruta: string, cuerpo?:
     /* sin cuerpo */
   }
   if (r.status === 401) throw new ErrorJarvis('Jarvis ya no reconoce este móvil: vuelve a conectar con un código nuevo.', true);
-  if (!r.ok) throw new ErrorJarvis(typeof datos.error === 'string' && datos.error ? datos.error : 'Jarvis no pudo con esto.');
+  if (!r.ok) throw new ErrorJarvis(typeof datos.error === 'string' && datos.error ? datos.error : 'Jarvis no ha podido hacerlo. Inténtalo otra vez.');
   return datos;
 }
 
@@ -99,7 +100,7 @@ export async function emparejar(direccion: string, codigo: string): Promise<Cone
   const cod = codigo.replace(/\s/g, '');
   if (!/^\d{6}$/.test(cod)) throw new ErrorJarvis('El código son 6 cifras.');
   const d = await llamar({ url }, '/api/horns/pair', { code: cod });
-  if (typeof d.token !== 'string' || !d.token) throw new ErrorJarvis('Jarvis no contestó como se esperaba.');
+  if (typeof d.token !== 'string' || !d.token) throw new ErrorJarvis('Jarvis ha contestado algo que no entiendo. Inténtalo otra vez.');
   const c = { url, token: d.token };
   if (!guardarConexion(c)) throw new ErrorJarvis('El móvil no deja guardar la conexión: libera espacio e inténtalo otra vez.');
   return c;
@@ -108,14 +109,14 @@ export async function emparejar(direccion: string, codigo: string): Promise<Cone
 /** Manda el texto a Claude (vía Jarvis). Devuelve el número de la petición. `modo: 'ejercicio'` pide el JSON de un ejercicio con pizarra. */
 export async function enviar(c: Conexion, prompt: string, modo?: 'ejercicio'): Promise<string> {
   const d = await llamar(c, '/api/horns/ask', modo ? { prompt, modo } : { prompt });
-  if (typeof d.id !== 'string' || !d.id) throw new ErrorJarvis('Jarvis no contestó como se esperaba.');
+  if (typeof d.id !== 'string' || !d.id) throw new ErrorJarvis('Jarvis ha contestado algo que no entiendo. Inténtalo otra vez.');
   return d.id;
 }
 
 /** Manda unas imágenes sueltas de un vídeo (JPEG en data URL) para que Claude dibuje la jugada. Devuelve el número de la petición. */
 export async function enviarVideo(c: Conexion, frames: string[]): Promise<string> {
   const d = await llamar(c, '/api/horns/video', { frames }, 60000);
-  if (typeof d.id !== 'string' || !d.id) throw new ErrorJarvis('Jarvis no contestó como se esperaba.');
+  if (typeof d.id !== 'string' || !d.id) throw new ErrorJarvis('Jarvis ha contestado algo que no entiendo. Inténtalo otra vez.');
   return d.id;
 }
 
@@ -131,7 +132,7 @@ export async function esperar(c: Conexion, id: string, parar: () => boolean = ()
       const d = await llamar(c, `/api/horns/result?id=${encodeURIComponent(id)}`);
       fallos = 0;
       if (d.status === 'lista' && typeof d.a === 'string') return d.a;
-      if (d.status === 'error') throw new ErrorJarvis(typeof d.error === 'string' && d.error ? d.error : 'Claude no pudo contestar.');
+      if (d.status === 'error') throw new ErrorJarvis(typeof d.error === 'string' && d.error ? d.error : 'Claude no ha podido contestar. Inténtalo otra vez.');
     } catch (e) {
       // un corte de cobertura no tira la espera: se reintenta unas veces
       if (!(e instanceof ErrorJarvis) || e.reemparejar || e.message !== SIN_JARVIS || ++fallos >= 5) throw e;

@@ -12,6 +12,7 @@ import { limpiarPorEquipo } from './equipo/porEquipo';
 import { limpiarSesiones, type Sesion } from './sesiones/sesiones';
 import { validarEspacios, type Espacio } from './sistemas/espacios';
 import { limpiarTemporadas, soloDeEquipos, type Temporada } from './temporada/temporada';
+import { Aviso } from './ui/aviso';
 
 // Se queda «cuernos» (nombre antiguo de la app) para que sigan valiendo las copias ya guardadas.
 const MARCA = 'cuernos-copia';
@@ -52,10 +53,10 @@ export function leerCopia(texto: string): { mios: Sistema[]; colores?: Colores; 
   try {
     datos = JSON.parse(texto);
   } catch {
-    throw new Error('Ese archivo no es una copia de Horns.');
+    throw new Aviso('Ese archivo no es una copia de Horns.');
   }
   const d = datos as { app?: string; mios?: unknown; colores?: Colores; diario?: unknown; temporadas?: unknown; recursos?: unknown; fichas?: unknown; etiquetas?: unknown; reflexiones?: unknown; sesiones?: unknown; favoritos?: unknown; semana?: unknown; porEquipo?: { favoritos?: unknown; semana?: unknown }; espacios?: unknown };
-  if (d?.app !== MARCA || !Array.isArray(d.mios)) throw new Error('Ese archivo no es una copia de Horns.');
+  if (d?.app !== MARCA || !Array.isArray(d.mios)) throw new Aviso('Ese archivo no es una copia de Horns.');
   const mios = d.mios.filter(esSistemaValido);
   const hex = /^#[0-9a-f]{6}$/i;
   const colores = d.colores && ['principal', 'fondo', 'pista', 'jugadores'].every((k) => hex.test(String(d.colores![k as keyof Colores]))) ? d.colores : undefined;

@@ -69,7 +69,7 @@ export function Bandeja({ volver }: { volver: () => void }) {
       if (!l.length) setError('Claude no ha sacado nada claro de esto. Prueba a ordenarlo aquí en el móvil o a pegar menos texto.');
       else { setBorradores(l); setEnvio(null); }
     } catch (e) {
-      setError(e instanceof ErrorIA ? e.message : 'Algo falló. Inténtalo otra vez.');
+      setError(e instanceof ErrorIA ? e.message : 'Algo ha fallado. Inténtalo otra vez.');
     } finally {
       setEsperando(false);
     }

@@ -71,7 +71,7 @@ export function Conexiones({ volver }: { volver: () => void }) {
       setEnvio(null);
       if (colados.length) setAviso(`Ojo: el borrador trae nombres (${colados.join(', ')}). Cámbialos por el dorsal antes de pasarlo.`);
     } catch (e) {
-      setAviso(e instanceof ErrorIA ? e.message : 'Algo falló. Inténtalo otra vez.');
+      setAviso(e instanceof ErrorIA ? e.message : 'Algo ha fallado. Inténtalo otra vez.');
     } finally {
       setEsperando(false);
     }
@@ -163,8 +163,8 @@ export function Conexiones({ volver }: { volver: () => void }) {
             )}
             {t && (
               <div className="dos-botones">
-                <button className="secundario" onClick={() => descargar(escribirIcs(equipo.nombre, itemsParaIcs(t), { avisarMin: 60, sinEntrenos: true }), `${archivo}-partidos.ics`, 'text/calendar')}>Calendario: partidos (.ics)</button>
-                <button className="secundario" onClick={() => descargar(escribirIcs(equipo.nombre, itemsParaIcs(t), { avisarMin: 60 }), `${archivo}-todo.ics`, 'text/calendar')}>Calendario: todo (.ics)</button>
+                <button className="secundario" onClick={() => descargar(escribirIcs(equipo.nombre, itemsParaIcs(t), { avisarMin: 60, sinEntrenos: true }), `${archivo}-partidos.ics`, 'text/calendar')}>Calendario: solo partidos</button>
+                <button className="secundario" onClick={() => descargar(escribirIcs(equipo.nombre, itemsParaIcs(t), { avisarMin: 60 }), `${archivo}-todo.ics`, 'text/calendar')}>Calendario: entrenos y partidos</button>
               </div>
             )}
           </>

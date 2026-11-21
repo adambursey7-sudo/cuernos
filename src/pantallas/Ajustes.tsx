@@ -20,6 +20,7 @@ import { guardarEspacios, leerEspacios } from '../sistemas/espacios';
 import { SISTEMAS } from '../sistemas/datos';
 import { aplicarLectura, ESCALAS, leerLectura, NOMBRES_LETRA, type Letra } from '../preferencias';
 import { aplicarColores, ASPECTOS, guardarAspecto, leerAspecto, leerColores, NOMBRES_COLOR, PALETAS, type Colores } from '../temas';
+import { textoDeFallo } from '../ui/aviso';
 
 const CAMPOS = Object.keys(NOMBRES_COLOR) as (keyof Colores)[];
 const igual = (a: Colores, b: Colores) => CAMPOS.every((k) => a[k].toLowerCase() === b[k].toLowerCase());
@@ -72,7 +73,7 @@ export function Ajustes({ abrirBandeja, abrirConexiones }: { abrirBandeja: () =>
     try {
       copia = leerCopia(await archivo.text());
     } catch (err) {
-      setAviso(err instanceof Error ? err.message : 'No se ha podido cargar la copia.');
+      setAviso(textoDeFallo(err, 'No se ha podido cargar la copia. Comprueba que es el archivo de copia de Horns.'));
       return;
     }
     if (copia.colores) poner(copia.colores);
