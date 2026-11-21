@@ -471,8 +471,8 @@ export function Temporada({ equipo, jugadoras, fechaInicial, abrirSesion, anotar
         <button className="secundario" onClick={nuevaFaseEnMes}>＋ Fase</button>
         <button className="secundario" onClick={() => setVista('fijos')}>Entrenos de la semana</button>
         <button className="secundario" onClick={() => setVista('liga')}>Liga y clasificación</button>
-        <button className="secundario" onClick={() => setVista('importar')}>Importar lista o .ics</button>
-        <button className="secundario" onClick={exportar}>Exportar .ics</button>
+        <button className="secundario" onClick={() => setVista('importar')}>Importar calendario o lista</button>
+        <button className="secundario" onClick={exportar}>Pasar al calendario del móvil</button>
         <button className="secundario" onClick={() => setVista('familias')}>Familias y papeles</button>
       </div>
       {dia && <div className="tp-hueco" aria-hidden />}
