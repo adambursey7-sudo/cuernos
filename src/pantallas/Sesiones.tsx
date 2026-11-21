@@ -57,7 +57,7 @@ function Selector({ elegir, elegirFicha, cerrar }: { elegir: (e: Ejercicio) => v
     <div className="selector" role="dialog" aria-label="Añadir un ejercicio">
       <div className="cabecera">
         <button className="atras" onClick={cerrar} aria-label="Cerrar">‹</button>
-        <h2 className="nombre-sistema">Añadir ejercicio</h2>
+        <h1 className="nombre-sistema">Añadir ejercicio</h1>
       </div>
       <div className="niveles filtro" role="group" aria-label="Sistema">
         <button className={sistema || propios ? 'chip' : 'chip on'} aria-pressed={!sistema && !propios} onClick={() => { setSistema(undefined); setPropios(false); }}>Todos</button>
@@ -135,6 +135,7 @@ function Editor({ s, cambiar, volver, abrirEjercicio, arranque, gastado }: {
     <section className="pantalla sesion">
       <div className="cabecera">
         <button className="atras" onClick={volver} aria-label="Volver a las sesiones">‹</button>
+        <h1 className="solo-lector">Sesión {s.nombre}</h1>
         <input className="nombre-sesion" value={s.nombre} maxLength={40} aria-label="Nombre de la sesión" onChange={(ev) => cambiar({ ...s, nombre: ev.target.value })} />
       </div>
       <p className="meta">{s.equipo}</p>
@@ -180,9 +181,9 @@ function Editor({ s, cambiar, volver, abrirEjercicio, arranque, gastado }: {
                     <span className="titulo-bloque perdido">Ejercicio que ya no existe</span>
                   )}
                   <div className="fila-chips">
-                    <button className="chip" onClick={() => cambiar(conMinutos(s, i, b.minutos - PASO_MINUTOS))} aria-label="Cinco minutos menos">−5</button>
+                    <button className="chip" onClick={() => cambiar(conMinutos(s, i, b.minutos - PASO_MINUTOS))} aria-label="−5 minutos">−5</button>
                     <b className="minutos">{b.minutos}′</b>
-                    <button className="chip" onClick={() => cambiar(conMinutos(s, i, b.minutos + PASO_MINUTOS))} aria-label="Cinco minutos más">+5</button>
+                    <button className="chip" onClick={() => cambiar(conMinutos(s, i, b.minutos + PASO_MINUTOS))} aria-label="+5 minutos">+5</button>
                     <button className="chip asa" aria-label="Arrastrar para cambiar de sitio" style={{ touchAction: 'none' }}
                       onPointerDown={(ev) => { ev.currentTarget.setPointerCapture(ev.pointerId); arrastre.current = { de: i, activo: false, x: ev.clientX, y: ev.clientY }; }}
                       onPointerMove={(ev) => { const a = arrastre.current; if (!a) return; if (!a.activo && Math.hypot(ev.clientX - a.x, ev.clientY - a.y) > 8) a.activo = true; if (a.activo) setSobre(blancoDe(ev.clientX, ev.clientY)); }}

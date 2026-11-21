@@ -261,9 +261,9 @@ export function PartidoVivo({ eventoId, salir }: { eventoId: string; salir: () =
 
       <section className="vivo-estado" aria-label="Faltas y tiempos muertos">
         <div><span className="rotulo">Faltas {nombreCuarto(v.cuarto)}</span>
-          <span className="puntitos" aria-label={`${faltasEquipo(v)} faltas de equipo`}>{Array.from({ length: 5 }, (_, i) => <i key={i} className={i < faltasEquipo(v) ? 'on' : ''} />)}{enBonus(v) && <em>Bonus</em>}</span></div>
+          <span className="puntitos" role="img" aria-label={`${faltasEquipo(v)} faltas de equipo${enBonus(v) ? ', bonus' : ''}`}>{Array.from({ length: 5 }, (_, i) => <i key={i} className={i < faltasEquipo(v) ? 'on' : ''} />)}{enBonus(v) && <em>Bonus</em>}</span></div>
         <div><span className="rotulo">Tiempos muertos</span>
-          <span className="puntitos" aria-label={`${v.tm} de ${TIEMPOS_MUERTOS} tiempos muertos`}>{Array.from({ length: TIEMPOS_MUERTOS }, (_, i) => <i key={i} className={i < v.tm ? 'on' : ''} />)}</span></div>
+          <span className="puntitos" role="img" aria-label={`${v.tm} de ${TIEMPOS_MUERTOS} tiempos muertos`}>{Array.from({ length: TIEMPOS_MUERTOS }, (_, i) => <i key={i} className={i < v.tm ? 'on' : ''} />)}</span></div>
         <button className="chip" disabled={fin || v.tm >= TIEMPOS_MUERTOS} onClick={() => hacer({ tipo: 'tm' })}>Tiempo muerto</button>
       </section>
 
@@ -302,9 +302,9 @@ export function PartidoVivo({ eventoId, salir }: { eventoId: string; salir: () =
         <div className="banco">
           {banquillo.map((j) => (
             <button key={j.id} className={`ban${entrando === j.id ? ' sel' : ''}${estaFuera(p.directo, j.id, tope) ? ' fuera' : ''}`} disabled={fin || estaFuera(p.directo, j.id, tope)}
-              onPointerDown={(ev) => bajar(ev, j.id)} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={() => { arrastre.current = null; setFantasma(null); }}
-              aria-label={`${j.nombre || 'Sin nombre'}, dorsal ${j.numero}. Toca y elige a quién sustituye`}>
-              <b>{j.numero || '?'}</b><small>{linea(j.id).f} f</small>
+              onPointerDown={(ev) => bajar(ev, j.id)} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={() => { arrastre.current = null; setFantasma(null); }}>
+              <b>{j.numero || '?'}</b> <small>{linea(j.id).f} f</small>
+              <span className="solo-lector">: {j.nombre || 'Sin nombre'}, {linea(j.id).f} faltas. Toca y elige a quién sustituye</span>
             </button>
           ))}
           {banquillo.length === 0 && <span className="meta">No hay más jugadoras convocadas.</span>}

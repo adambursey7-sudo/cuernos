@@ -54,7 +54,7 @@ export function JugadaVideo({ volver, guardada }: { volver: () => void; guardada
     <section className="pantalla borrador-ia">
       <div className="cabecera">
         <button className="atras" onClick={() => { cancelado.current = true; volver(); }} aria-label="Volver a las jugadas">‹</button>
-        <h2 className="nombre-sistema">Jugada desde un vídeo</h2>
+        <h1 className="nombre-sistema">Jugada desde un vídeo</h1>
       </div>
       {!con && <p className="aviso">Primero conecta Jarvis: en Biblioteca → Ejercicios → «Pedir a Claude» se hace una sola vez.</p>}
       {con && !borrador && (
@@ -71,7 +71,7 @@ export function JugadaVideo({ volver, guardada }: { volver: () => void; guardada
       {borrador && (
         <>
           <p className="meta">Borrador de Claude · {aviso ? 'guardado' : 'sin guardar'}</p>
-          <h3 className="sub">{borrador.nombre}</h3>
+          <h2 className="sub">{borrador.nombre}</h2>
           <PizarraGrande sistema={borrador} conPasos />
           {aviso ? <p className="aviso" role="status">{aviso}</p> : (
             <>

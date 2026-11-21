@@ -65,7 +65,7 @@ function Ficha({ d, j, cambiar, borrar, volver }: { d: Diario; j: Jugadora; camb
       <div className="cabecera">
         <button className="atras" onClick={volver} aria-label="Volver a la plantilla">‹</button>
         <span className="dorsal grande-dorsal" aria-hidden>{j.numero || '–'}</span>
-        <h2 className="nombre-sistema">{j.nombre || w.nueva}</h2>
+        <h1 className="nombre-sistema">{j.nombre || w.nueva}</h1>
       </div>
       <div className="niveles filtro" role="tablist" aria-label="Apartados de la ficha">
         {([['perfil', 'Perfil'], ['entrenar', 'Entrenar'], ['notas', `Notas${j.notas.length ? ` (${j.notas.length})` : ''}`]] as const).map(([id, nombre]) => (
@@ -184,7 +184,7 @@ function FichaEquipo({ d, e, jugadoras, cambiar, borrar, volver, ir, aplicar, el
     <section className="pantalla ficha-jugadora">
       <div className="cabecera">
         <button className="atras" onClick={volver} aria-label="Volver a la plantilla">‹</button>
-        <h2 className="nombre-sistema">{e.nombre}</h2>
+        <h1 className="nombre-sistema">{e.nombre}</h1>
       </div>
       <label className="campo-diario">
         <span>Nombre del equipo</span>
@@ -265,7 +265,7 @@ function Importar({ equipoId, w, existentes, crear, volver, usarReglas }: { usar
     <section className="pantalla ficha-jugadora" data-equipo={equipoId}>
       <div className="cabecera">
         <button className="atras" onClick={volver} aria-label="Volver a la plantilla">‹</button>
-        <h2 className="nombre-sistema">Importar plantilla</h2>
+        <h1 className="nombre-sistema">Importar plantilla</h1>
       </div>
       <p className="meta">Sube un PDF, un CSV o un texto con el dorsal y el nombre de cada {w.jugadora}. Se lee en tu móvil; no se manda a ningún sitio.</p>
       <label className="subir-archivo">
@@ -284,7 +284,7 @@ function Importar({ equipoId, w, existentes, crear, volver, usarReglas }: { usar
       )}
       {lista && lista.length > 0 && (
         <>
-          <h3 className="sub">Vista previa</h3>
+          <h2 className="sub">Vista previa</h2>
           <ul className="lista">
             {lista.map((c, i) => (
               <li key={i} className="fila-previa">

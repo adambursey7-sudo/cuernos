@@ -20,7 +20,7 @@
 .hoja-fila.principal { background: var(--principal); color: var(--sobre-principal); }
 .hoja-fila.principal small { color: inherit; opacity: 0.8; }
 .hoja-fila.principal .icono { background: rgb(0 0 0 / 0.15); }
-.hoja-aviso { margin: 0; color: var(--principal); font-weight: 700; text-align: center; }
+.hoja-aviso { margin: 0; color: var(--principal-texto, var(--principal)); font-weight: 700; text-align: center; }
 .hoja-cerrar { border: none; border-radius: 12px; padding: 14px; background: none; color: var(--tenue); font: 800 1rem/1 var(--display); text-transform: uppercase; }
 .fila-chips.centrado { justify-content: center; }
 /* El QR lo más grande posible: cuanto más grande, mejor lo leen las cámaras desde lejos. */
@@ -47,5 +47,5 @@
 .visor-mandos .principal { background: var(--principal); color: var(--sobre-principal); }
 .visor-extras { justify-content: center; }
 .visor-boton { display: block; text-align: center; text-decoration: none; padding: 14px; border-radius: 12px; border: 1.5px solid var(--tenue); background: none; color: var(--texto); font: 800 1rem/1 var(--display); text-transform: uppercase; }
-.visor-boton.hecho { border-color: var(--principal); color: var(--principal); }
+.visor-boton.hecho { border-color: var(--principal); color: var(--principal-texto, var(--principal)); }
 .visor.roto { align-content: center; justify-items: start; min-height: 100vh; }

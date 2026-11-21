@@ -92,6 +92,16 @@ export function paraClaro(c: Colores): Colores {
   return { ...c, fondo: FONDO_CLARO, principal };
 }
 
+/** El principal para textos pequeños (enlaces, «Quitar todos», botones con borde): se acerca al color del texto lo justo
+ *  para leerse (4,5 de contraste) también sobre las tarjetas, que son un poco más claras u oscuras que el fondo. */
+export function principalTexto(principal: string, fondo: string): string {
+  const texto = textoSobre(fondo);
+  const tarjeta = mezcla(fondo, texto, 0.14);
+  let p = principal;
+  for (let i = 0; i < 12 && contraste(p, tarjeta) < 4.5; i++) p = mezcla(p, texto, 0.12);
+  return p;
+}
+
 const CLAVE = 'cuernos.colores';
 
 export function leerColores(): Colores {
@@ -126,6 +136,7 @@ export function aplicarColores(guardado: Colores, guardar = true) {
   raiz.setProperty('--sombra-2', claro ? '0 2px 4px #1a1a1f22, 0 10px 28px #1a1a1f26' : '0 2px 4px #0007, 0 10px 28px #0006');
   raiz.setProperty('--principal', c.principal);
   raiz.setProperty('--sobre-principal', textoSobre(c.principal));
+  raiz.setProperty('--principal-texto', principalTexto(c.principal, c.fondo));
   raiz.setProperty('--fondo', c.fondo);
   raiz.setProperty('--texto', texto);
   raiz.setProperty('--pista', c.pista);

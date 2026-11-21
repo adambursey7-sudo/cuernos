@@ -41,18 +41,18 @@ export function Familias({ equipo, t, jugadoras, volver }: { equipo: Equipo; t: 
     <section className="pantalla">
       <div className="cabecera">
         <button className="atras" onClick={volver} aria-label="Volver al calendario">‹</button>
-        <h2 className="nombre-sistema">Familias y papeles</h2>
+        <h1 className="nombre-sistema">Familias y papeles</h1>
       </div>
       {aviso && <p className="aviso-copia" role="status">{aviso}</p>}
 
       <div className="bloque-equipo">
-        <h3 className="sub">Horarios por mensaje</h3>
+        <h2 className="sub">Horarios por mensaje</h2>
         <p className="meta">Lo de esta semana, listo para pegar en el grupo.</p>
         <button className="secundario" onClick={() => void copiar(mensajeSemana(t, equipo.nombre, hoy()), 'Horarios de la semana copiados. Pégalos en el grupo.')}>Copiar horarios de la semana</button>
       </div>
 
       <div className="bloque-equipo">
-        <h3 className="sub">Calendario para el móvil</h3>
+        <h2 className="sub">Calendario para el móvil</h2>
         <p className="meta">Un archivo que se abre en el calendario del móvil. Los entrenos cancelados no salen.</p>
         <label className="campo-diario">
           <span>Recordatorio</span>
@@ -65,7 +65,7 @@ export function Familias({ equipo, t, jugadoras, volver }: { equipo: Equipo; t: 
       </div>
 
       <div className="bloque-equipo">
-        <h3 className="sub">Hoja de cada jugador</h3>
+        <h2 className="sub">Hoja de cada jugador</h2>
         <p className="meta">Horarios, próximos partidos y asistencia. Para su familia: no lleva lesiones ni tus notas. Se abre aparte para imprimir o guardar en PDF.</p>
         {jugadoras.length === 0 && <p className="vacio">Aún no hay jugadores.</p>}
         <ul className="lista">
@@ -82,7 +82,7 @@ export function Familias({ equipo, t, jugadoras, volver }: { equipo: Equipo; t: 
       </div>
 
       <div className="bloque-equipo">
-        <h3 className="sub">Informe de fin de temporada</h3>
+        <h2 className="sub">Informe de fin de temporada</h2>
         <p className="meta">Resultados por competición, objetivos y asistencia.</p>
         <div className="dos-botones">
           <button className="secundario" onClick={() => void copiar(informeTemporada(equipo, t, jugadoras), 'Informe copiado, solo con dorsales.')}>Copiar informe (dorsales)</button>

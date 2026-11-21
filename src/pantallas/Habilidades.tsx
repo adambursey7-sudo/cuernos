@@ -76,7 +76,7 @@ function Detalle({ e, h, cambiar, quitar, volver, abrirEjercicio, abrirSistema }
     <section className="pantalla ficha-jugadora">
       <div className="cabecera">
         <button className="atras" onClick={volver} aria-label="Volver a las habilidades">‹</button>
-        <h2 className="nombre-sistema">{h.nombre}</h2>
+        <h1 className="nombre-sistema">{h.nombre}</h1>
       </div>
       <div className="niveles filtro" role="group" aria-label="Estado de la habilidad">
         {ESTADOS.map((s) => <button key={s.id} className={h.estado === s.id ? `chip on estado-${s.id}` : 'chip'} aria-pressed={h.estado === s.id} onClick={() => poner({ estado: s.id })}>{s.nombre}</button>)}
@@ -89,14 +89,14 @@ function Detalle({ e, h, cambiar, quitar, volver, abrirEjercicio, abrirSistema }
         <span>Cómo la entrenamos</span>
         <textarea value={h.como} rows={4} onChange={(ev) => poner({ como: ev.target.value })} placeholder="Qué ejercicios, cuánto y cuándo" />
       </label>
-      <h3 className="sub">Ejercicios</h3>
+      <h2 className="sub">Ejercicios</h2>
       {ejercicios.length === 0 && <p className="vacio">Aún no hay ejercicios con esta etiqueta. Etiquétalos desde el ejercicio.</p>}
       <ul className="lista">
         {ejercicios.map((x) => <li key={x.id}><button className="hab-fila" onClick={() => abrirEjercicio(x.id)}><span className="rec-texto">{x.formato} {x.nombre}</span><span className="chip pequeno">ejercicio</span></button></li>)}
       </ul>
       {jugadas.length > 0 && (
         <>
-          <h3 className="sub">Jugadas</h3>
+          <h2 className="sub">Jugadas</h2>
           <ul className="lista">
             {jugadas.map((s) => <li key={s.id}><button className="hab-fila" onClick={() => abrirSistema(s.id)}><span className="rec-texto">{s.nombre}</span><span className="chip pequeno">jugada</span></button></li>)}
           </ul>
@@ -222,7 +222,7 @@ export function EtiquetasHabilidad({ id, texto, habilidades }: { id: string; tex
   const necesarias = activas.filter((a) => estadoDe(a) === 'trabajar');
   return (
     <div className="etiquetas-habilidad">
-      <h3 className="sub">Habilidades que trabaja</h3>
+      <h2 className="sub">Habilidades que trabaja</h2>
       <div className="niveles filtro envuelto" role="group" aria-label="Habilidades que trabaja">
         {opciones.map((o) => <button key={o.id} className={activas.includes(o.id) ? 'chip on' : 'chip'} aria-pressed={activas.includes(o.id)} onClick={() => alternar(o.id)}>{o.nombre}</button>)}
       </div>

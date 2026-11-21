@@ -457,7 +457,7 @@ export function Temporada({ equipo, jugadoras, fechaInicial, abrirSesion, anotar
         <h3>{nombreMes(mes)}</h3>
         <button className="chip" onClick={() => setMes(sumarMeses(mes, 1))} aria-label="Mes siguiente">›</button>
       </div>
-      <div className="tp-cal" role="grid" aria-label={nombreMes(mes)}>
+      <div className="tp-cal" role="group" aria-label={nombreMes(mes)}>
         {DIAS.map((d) => <span key={d} className="tp-dia-nombre">{d.slice(0, 1).toUpperCase()}</span>)}
         {semanas.flat().map((f, i) => {
           if (!f) return <span key={`h${i}`} />;

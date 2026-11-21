@@ -27,6 +27,7 @@ export function Tarjetas({ inicial, volver }: { inicial: Sistema; volver: () => 
         <button className="atras" onClick={volver} aria-label="Volver">‹</button>
         <button className="chip on" onClick={() => window.print()} disabled={lista.length === 0}>⎙ Imprimir o guardar PDF</button>
       </div>
+      <h1 className="no-imprimir titulo">Tarjetas de bolsillo</h1>
       <fieldset className="no-imprimir elegir-tarjetas">
         <legend>Jugadas que entran ({lista.length})</legend>
         {todos.map((s) => (
@@ -42,7 +43,7 @@ export function Tarjetas({ inicial, volver }: { inicial: Sistema; volver: () => 
             const ultimo = s.pasos.length;
             return (
               <div className="carta" key={s.id}>
-                <h3>{s.nombre}</h3>
+                <h2>{s.nombre}</h2>
                 <div className="carta-pistas">
                   <Pista sistema={s} t={0.01} />
                   {ultimo > 1 && <Pista sistema={s} t={ultimo - 0.99} />}

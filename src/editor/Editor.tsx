@@ -173,6 +173,7 @@ export function Editor({ base, cerrar, guardado }: { base?: Sistema; cerrar: () 
     <section className="pantalla editor">
       <div className="cabecera">
         <button className="atras" onClick={cerrar} aria-label="Salir sin guardar">‹</button>
+        <h1 className="solo-lector">{base ? 'Editar jugada' : 'Jugada nueva'}</h1>
         <input id="nombre-jugada" className="nombre-editable" value={b.nombre} onFocus={recordar} onChange={(e) => setB({ ...b, nombre: e.target.value })} aria-label="Nombre de la jugada" />
       </div>
 

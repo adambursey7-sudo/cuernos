@@ -126,7 +126,7 @@ function SistemaPantalla({ s, pasoInicial = 0, volver, editar, botones, abrirEje
           <span className="de">/ {total}</span>
         </div>
         <div className="extras">
-          <button className="chip" onClick={() => jugada.cambiarVelocidad()} aria-label="Cambiar la velocidad">
+          <button className="chip" onClick={() => jugada.cambiarVelocidad()} aria-label={`${String(jugada.velocidad).replace('.', ',')}× de velocidad: cambiar`}>
             {String(jugada.velocidad).replace('.', ',')}×
           </button>
           <SelectorNumeros cambio={() => setVersion((v) => v + 1)} />
