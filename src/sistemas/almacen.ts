@@ -3,7 +3,7 @@ import { SISTEMAS } from './datos';
 import { SISTEMAS_BIBLIOTECA } from './datosBiblioteca';
 import { SISTEMAS_BIBLIOTECA_2 } from './datosBiblioteca2';
 import { SISTEMAS_SENIOR } from './datosSenior';
-import type { Jugador, Sistema } from './tipos';
+import { NIVELES, type Jugador, type Sistema } from './tipos';
 
 const CLAVE = 'cuernos.mios';
 const JUGADORES: Jugador[] = ['1', '2', '3', '4', '5'];
@@ -26,6 +26,22 @@ export function esSistemaValido(s: unknown): s is Sistema {
   );
 }
 
+const lista = (x: unknown) => (Array.isArray(x) ? x.filter((t) => typeof t === 'string') : []);
+const texto = (x: unknown) => (typeof x === 'string' ? x : '');
+
+/** Rellena lo que pueda faltar en una jugada guardada por una versión antigua o traída de una copia: sin ello la Biblioteca no se abría. */
+export const completar = (s: Sistema): Sistema => ({
+  ...s,
+  tipo: s.tipo === 'defensa' ? 'defensa' : 'ataque',
+  contra: texto(s.contra),
+  idea: texto(s.idea),
+  nivelMinimo: NIVELES.some((n) => n.id === s.nivelMinimo) ? s.nivelMinimo : 'minibasket',
+  lecturas: s.lecturas && typeof s.lecturas === 'object' ? s.lecturas : {},
+  errores: lista(s.errores),
+  ejercicios: lista(s.ejercicios),
+  propio: true,
+});
+
 // Lo leído se recuerda mientras el texto guardado no cambie: el cronómetro y el editor de sesiones buscan jugadas y ejercicios
 // varias veces por segundo, y releer y validar todo cada vez gastaba batería y daba tirones.
 let memoMios: { crudo: string | null; mios: Sistema[]; todos?: Sistema[] } | undefined;
@@ -43,7 +59,7 @@ function miosEnMemoria(): NonNullable<typeof memoMios> {
   let mios: Sistema[] = [];
   try {
     const lista = JSON.parse(crudo ?? '[]');
-    if (Array.isArray(lista)) mios = lista.filter(esSistemaValido).map((s) => ({ ...s, propio: true }));
+    if (Array.isArray(lista)) mios = lista.filter(esSistemaValido).map(completar);
   } catch {
     /* texto roto: como si no hubiera jugadas propias */
   }

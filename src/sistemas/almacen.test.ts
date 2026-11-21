@@ -70,3 +70,13 @@ describe('jugadas propias recordadas en memoria', () => {
     expect(lecturas).toBeGreaterThan(0);
   });
 });
+
+describe('jugadas guardadas a medias', () => {
+  it('una jugada sin lecturas, errores ni ejercicios (versión antigua o copia) se completa y no rompe la Biblioteca', () => {
+    const { lecturas: _l, errores: _e, ejercicios: _j, contra: _c, idea: _i, nivelMinimo: _n, ...corta } = SISTEMAS[0];
+    datos.set('cuernos.mios', JSON.stringify([{ ...corta, id: 'mio-viejo', nombre: 'Vieja' }]));
+    const s = buscarSistema('mio-viejo')!;
+    expect(s).toMatchObject({ lecturas: {}, errores: [], ejercicios: [], contra: '', idea: '', nivelMinimo: 'minibasket', propio: true });
+    expect(() => todosLosEjercicios()).not.toThrow();
+  });
+});
