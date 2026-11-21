@@ -1,6 +1,6 @@
 // Biblioteca (opción A de Adam, 30/10): ramas arriba, buscador siempre a la vista, favoritos y los filtros en una hoja.
 // Tres ramas a la vista (Jugadas, Ejercicios, Recursos); Mis ejercicios y Pedir a Claude son botones dentro de Ejercicios.
-import { useState } from 'react';
+import { useDeferredValue, useState } from 'react';
 import { Libro } from '../imprimir/Libro';
 import { useHoja } from '../ui/useHoja';
 import { formatos, todosLosEjercicios, type Filtro } from '../ejercicios/ejercicios';
@@ -39,6 +39,8 @@ export function Biblioteca({ rama, cambiar, abrir, abrirEjercicio, crear, retoca
   // Al cambiar de rama la vista se coloca sola: Recursos enseña sus enlaces y Ejercicios, su lista.
   const elegirRama = (r: Rama) => { if (r === 'recursos') setVista('recursos'); else if (r === 'ejercicios' && vista === 'recursos') setVista('lista'); cambiar(r); };
   const [q, setQ] = useState('');
+  // La lista sigue a la búsqueda sin frenar el teclado: con cientos de jugadas, cada letra ya no espera a repintar la lista.
+  const qLista = useDeferredValue(q);
   const [soloFavoritos, setSoloFavoritos] = useState(false);
   const [hoja, setHoja] = useState(false);
   const [libro, setLibro] = useState(false);
@@ -86,10 +88,10 @@ export function Biblioteca({ rama, cambiar, abrir, abrirEjercicio, crear, retoca
       </header>
 
       {rama === 'jugadas' ? (
-        <Sistemas abrir={abrir} crear={crear} q={q} soloFavoritos={soloFavoritos} filtro={jugadas} favoritos={favoritos} alternarFavorito={alternar} quitarFiltros={quitarFiltros} />
+        <Sistemas abrir={abrir} crear={crear} q={qLista} soloFavoritos={soloFavoritos} filtro={jugadas} favoritos={favoritos} alternarFavorito={alternar} quitarFiltros={quitarFiltros} />
       ) : (
         <VistasEjercicios rama={rama} cambiarRama={cambiar} vista={vista} cambiar={setVista} enlaceInicial={enlaceInicial} retocar={retocar} lista={
-          <Ejercicios abrir={abrirEjercicio} q={q} soloFavoritos={soloFavoritos} filtro={ejercicios} favoritos={favoritos} alternarFavorito={alternar} quitarFiltros={quitarFiltros} />
+          <Ejercicios abrir={abrirEjercicio} q={qLista} soloFavoritos={soloFavoritos} filtro={ejercicios} favoritos={favoritos} alternarFavorito={alternar} quitarFiltros={quitarFiltros} />
         } />
       )}
 

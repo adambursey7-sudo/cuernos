@@ -65,6 +65,10 @@ function Coleccion({ titulo, verTodas, children }: { titulo: string; verTodas?: 
   );
 }
 
+/** En Hoy, «Mis jugadas» enseña solo las últimas guardadas: con cientos, pintar todas las pizarritas hacía lento abrir la app. Las demás, en «Ver todas». */
+export const MAX_MIAS_EN_HOY = 12;
+export const ultimasMias = <T,>(mias: T[], max = MAX_MIAS_EN_HOY): T[] => mias.slice(-max);
+
 function TarjetaJugada({ s, abrir }: { s: Sistema; abrir: () => void }) {
   return (
     <li>
@@ -155,7 +159,7 @@ export function Inicio({ verRecursos, abrir, abrirEjercicio, crear, verTodas, ve
               <span className="nombre">Nueva jugada</span>
             </button>
           </li>
-          {mias.map((s) => <TarjetaJugada key={s.id} s={s} abrir={() => abrir(s.id)} />)}
+          {ultimasMias(mias).map((s) => <TarjetaJugada key={s.id} s={s} abrir={() => abrir(s.id)} />)}
         </Coleccion>
       )}
 

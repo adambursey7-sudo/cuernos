@@ -1048,3 +1048,7 @@ button.principal.ancho { font-size: 1rem; }
 .no-usar h2 { font: 800 1.3rem/1 var(--display); text-transform: uppercase; color: var(--aviso); margin: 0 0 6px; }
 .no-usar ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
 .cierre-sistema { margin: 14px 0 0; padding-top: 10px; border-top: 2px solid var(--principal); font-weight: 700; }
+
+/* Listas largas (cientos de jugadas): el navegador no maqueta ni pinta las tarjetas que quedan fuera de la pantalla. */
+.grupo-jugadas .con-estrella { content-visibility: auto; contain-intrinsic-size: auto 170px; }
+@media print { .grupo-jugadas .con-estrella { content-visibility: visible; } }
