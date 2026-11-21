@@ -134,8 +134,9 @@ export async function esperar(c: Conexion, id: string, parar: () => boolean = ()
       if (d.status === 'lista' && typeof d.a === 'string') return d.a;
       if (d.status === 'error') throw new ErrorJarvis(typeof d.error === 'string' && d.error ? d.error : 'Claude no ha podido contestar. Inténtalo otra vez.');
     } catch (e) {
-      // un corte de cobertura no tira la espera: se reintenta unas veces
-      if (!(e instanceof ErrorJarvis) || e.reemparejar || e.message !== SIN_JARVIS || ++fallos >= 5) throw e;
+      // un corte de cobertura no tira la espera: se reintenta unas veces (también si el móvil dice que se ha quedado sin red)
+      const corte = e instanceof ErrorJarvis && !e.reemparejar && (e.message === SIN_JARVIS || e.message === SIN_RED_JARVIS);
+      if (!corte || ++fallos >= 5) throw e;
     }
     await dormir(cada);
   }
