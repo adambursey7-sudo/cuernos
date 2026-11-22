@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { direccionIncrustada, guardarVideos, leerTiempo, nuevoClip, reconocerVideo, verTiempo, videosMios } from './videos';
+import { SANDBOX_VIDEO, direccionIncrustada, guardarVideos, leerTiempo, nuevoClip, reconocerVideo, verTiempo, videosMios } from './videos';
 
 describe('enlaces de vídeo', () => {
   it('reconoce YouTube en todas sus formas y Vimeo', () => {
@@ -57,5 +57,36 @@ describe('vídeos guardados en el móvil', () => {
     expect(videosMios('a')).toEqual([]);
     datos.set('horns.videos', JSON.stringify({ a: [{ url: 'https://example.com', titulo: 'x' }, { url: 'https://youtu.be/AbCdEfGhIjK', titulo: 'y' }, 5] }));
     expect(videosMios('a').map((c) => c.titulo)).toEqual(['y']);
+  });
+});
+
+describe('revisión: vídeos', () => {
+  const datos = new Map<string, string>();
+  beforeEach(() => {
+    datos.clear();
+    (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => datos.get(k) ?? null, setItem: (k: string, v: string) => void datos.set(k, v), removeItem: (k: string) => void datos.delete(k) };
+  });
+  it('un Vimeo «oculto» (con su clave en el enlace) se puede ver: la clave pasa al reproductor', () => {
+    const r = nuevoClip({ url: 'https://vimeo.com/123456789/abcdef1234', titulo: '', inicio: '', fin: '' });
+    expect(r.ok && r.clip.url).toBe('https://vimeo.com/123456789/abcdef1234');
+    expect(direccionIncrustada({ url: 'https://vimeo.com/123456789/abcdef1234' })).toBe('https://player.vimeo.com/video/123456789?playsinline=1&h=abcdef1234');
+    expect(direccionIncrustada({ url: 'https://player.vimeo.com/video/123456789?h=abcdef1234' })).toBe('https://player.vimeo.com/video/123456789?playsinline=1&h=abcdef1234');
+  });
+  it('un tiempo imposible (1:75) no vale', () => {
+    expect(leerTiempo('1:75')).toBeNaN();
+    expect(leerTiempo('1:60:00')).toBeNaN();
+    expect(leerTiempo('1:59')).toBe(119);
+  });
+  it('acabar en el segundo 0 no vale', () => {
+    expect(nuevoClip({ url: 'https://youtu.be/AbCdEfGhIjK', titulo: '', inicio: '', fin: '0' }).ok).toBe(false);
+  });
+  it('un vídeo guardado con tiempos rotos no llega al reproductor', () => {
+    datos.set('horns.videos', JSON.stringify({ a: [{ url: 'https://youtu.be/AbCdEfGhIjK', titulo: 'y', inicio: 'x' }, { url: 'https://youtu.be/AbCdEfGhIjK', titulo: 'z', inicio: 5 }] }));
+    expect(videosMios('a').map((c) => c.titulo)).toEqual(['z']);
+  });
+  it('el reproductor va en una caja cerrada: puede reproducir, pero no mover la página de la app', () => {
+    expect(SANDBOX_VIDEO).toContain('allow-scripts');
+    expect(SANDBOX_VIDEO).toContain('allow-same-origin');
+    expect(SANDBOX_VIDEO).not.toContain('allow-top-navigation');
   });
 });

@@ -2,7 +2,7 @@
 // El vídeo solo se carga al tocar «Ver»: no gasta datos al abrir la ficha y sin conexión se dice claro que hace falta internet.
 import { useEffect, useState } from 'react';
 import type { Clip } from '../sistemas/enciclopedia/formato';
-import { direccionIncrustada, guardarVideos, nuevoClip, verTiempo, videosMios } from '../sistemas/videos';
+import { SANDBOX_VIDEO, direccionIncrustada, guardarVideos, nuevoClip, verTiempo, videosMios } from '../sistemas/videos';
 
 function useEnLinea() {
   const [si, setSi] = useState(() => navigator.onLine);
@@ -71,7 +71,7 @@ export function VideosJugada({ id, nombre, deLaBiblioteca = [] }: { id: string; 
       {!enLinea && <p className="aviso" role="status">Los vídeos necesitan internet. La jugada, la animación y la ficha funcionan igual sin conexión.</p>}
       {src && (
         <div className="video-marco">
-          <iframe src={src} title={`Vídeo: ${viendo!.titulo}`} allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" loading="lazy" />
+          <iframe src={src} title={`Vídeo: ${viendo!.titulo}`} sandbox={SANDBOX_VIDEO} allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" loading="lazy" />
         </div>
       )}
       {deLaBiblioteca.length + mios.length === 0 && <p className="meta">Aún no hay vídeos de «{nombre}». Pega uno de YouTube o Vimeo y elige el trozo que enseña la jugada.</p>}

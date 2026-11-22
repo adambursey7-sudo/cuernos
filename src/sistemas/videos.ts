@@ -8,7 +8,15 @@ const CLAVE = 'horns.videos';
 export interface VideoReconocido {
   proveedor: 'youtube' | 'vimeo';
   id: string;
+  /** Vimeo «oculto»: la clave que va en el enlace (vimeo.com/123/abcdef o ?h=abcdef); sin ella no se reproduce. */
+  clave?: string;
 }
+
+/**
+ * La caja del reproductor (atributo sandbox del iframe): YouTube y Vimeo necesitan sus scripts y su propio origen, y
+ * abrir su web en otra pestaña; nunca pueden mover la página de la app ni abrir formularios.
+ */
+export const SANDBOX_VIDEO = 'allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox';
 
 /** Saca de qué vídeo se trata a partir de un enlace pegado (watch, youtu.be, shorts, embed o vimeo.com/123). */
 export function reconocerVideo(texto: string): VideoReconocido | null {
@@ -32,8 +40,10 @@ export function reconocerVideo(texto: string): VideoReconocido | null {
     return m ? { proveedor: 'youtube', id: m[1] } : null;
   }
   if (host === 'vimeo.com' || host === 'player.vimeo.com') {
-    const m = u.pathname.match(/(?:^|\/)(\d{6,12})(?:\/|$)/);
-    return m ? { proveedor: 'vimeo', id: m[1] } : null;
+    const m = u.pathname.match(/(?:^|\/)(\d{6,12})(?:\/([0-9a-f]{6,20}))?(?:\/|$)/);
+    if (!m) return null;
+    const clave = m[2] ?? (/^[0-9a-f]{6,20}$/.test(u.searchParams.get('h') ?? '') ? u.searchParams.get('h')! : undefined);
+    return { proveedor: 'vimeo', id: m[1], ...(clave ? { clave } : {}) };
   }
   return null;
 }
@@ -43,7 +53,12 @@ export function leerTiempo(texto: string): number | undefined {
   const t = texto.trim().toLowerCase();
   if (!t) return undefined;
   if (/^\d+$/.test(t)) return Number(t);
-  if (/^\d{1,2}(:\d{1,2}){1,2}$/.test(t)) return t.split(':').reduce((s, n) => s * 60 + Number(n), 0);
+  if (/^\d{1,2}(:\d{1,2}){1,2}$/.test(t)) {
+    const partes = t.split(':').map(Number);
+    // Minutos y segundos detrás de los dos puntos: de 0 a 59 («1:75» es un error al escribir, no 2:15).
+    if (partes.slice(1).some((n) => n > 59)) return NaN;
+    return partes.reduce((s, n) => s * 60 + n, 0);
+  }
   const m = t.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/);
   if (m && (m[1] || m[2] || m[3])) return Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0);
   return NaN;
@@ -65,7 +80,7 @@ export function direccionIncrustada(clip: Pick<Clip, 'url' | 'inicio' | 'fin'>):
     if (clip.fin) q.set('end', String(Math.floor(clip.fin)));
     return `https://www.youtube-nocookie.com/embed/${v.id}?${q}`;
   }
-  return `https://player.vimeo.com/video/${v.id}?playsinline=1${clip.inicio ? `#t=${Math.floor(clip.inicio)}s` : ''}`;
+  return `https://player.vimeo.com/video/${v.id}?playsinline=1${v.clave ? `&h=${v.clave}` : ''}${clip.inicio ? `#t=${Math.floor(clip.inicio)}s` : ''}`;
 }
 
 /** Comprueba lo que escribe el entrenador. Devuelve el trozo listo o el motivo por el que no vale. */
@@ -75,8 +90,8 @@ export function nuevoClip(datos: { url: string; titulo: string; inicio: string; 
   const inicio = leerTiempo(datos.inicio);
   const fin = leerTiempo(datos.fin);
   if (Number.isNaN(inicio) || Number.isNaN(fin)) return { ok: false, motivo: 'Escribe los tiempos como 1:23 o en segundos.' };
-  if (inicio !== undefined && fin !== undefined && fin <= inicio) return { ok: false, motivo: 'El final tiene que ir después del inicio.' };
-  const url = v.proveedor === 'youtube' ? `https://www.youtube.com/watch?v=${v.id}` : `https://vimeo.com/${v.id}`;
+  if (fin !== undefined && fin <= (inicio ?? 0)) return { ok: false, motivo: 'El final tiene que ir después del inicio.' };
+  const url = v.proveedor === 'youtube' ? `https://www.youtube.com/watch?v=${v.id}` : `https://vimeo.com/${v.id}${v.clave ? `/${v.clave}` : ''}`;
   return { ok: true, clip: { url, titulo: datos.titulo.trim() || 'Mi vídeo', ...(inicio !== undefined ? { inicio } : {}), ...(fin !== undefined ? { fin } : {}) } };
 }
 
@@ -91,7 +106,9 @@ function leerTodos(): Guardados {
   }
 }
 
-const valido = (c: unknown): c is Clip => !!c && typeof c === 'object' && typeof (c as Clip).url === 'string' && typeof (c as Clip).titulo === 'string' && !!reconocerVideo((c as Clip).url);
+const tiempoValido = (t: unknown) => t === undefined || (typeof t === 'number' && Number.isFinite(t) && t >= 0);
+const valido = (c: unknown): c is Clip => !!c && typeof c === 'object' && typeof (c as Clip).url === 'string' && typeof (c as Clip).titulo === 'string' && !!reconocerVideo((c as Clip).url)
+  && tiempoValido((c as Clip).inicio) && tiempoValido((c as Clip).fin);
 
 /** Los vídeos que el entrenador ha pegado en esta jugada. */
 export function videosMios(id: string): Clip[] {
