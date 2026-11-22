@@ -10,7 +10,7 @@ Cada jugada de la Biblioteca que trae ficha completa (nombre en inglés, lectura
 | `europa.ts` | Escuelas europeas, lecturas del bloqueo directo y reglas FIBA/NBA |
 | `especiales.ts` | Saques, tiempos muertos, últimos tiros, contra zona y contra presión |
 | `defensas.ts` | Defensas |
-| `mas.ts` | Más fichas: saque de banda en caja, show duro, continuidad europea de bloqueo directo, pinch post, veer, contraataque de Carolina, caja y uno, y conceptos de cantera (dame y va, bote hacia ti, bloquear al bloqueador, esquina corta) |
+| `mas.ts` | Más fichas: saque de banda en caja, show duro, continuidad europea de bloqueo directo, pinch post, veer, contraataque de Carolina, caja y uno, weave (tejido de entregas en mano), Hawk, y conceptos de cantera (dame y va, bote hacia ti, bloquear al bloqueador, esquina corta) |
 | `videosBiblioteca.ts` | Vídeos de ejemplo de cada jugada (YouTube) |
 
 ## Añadir una jugada

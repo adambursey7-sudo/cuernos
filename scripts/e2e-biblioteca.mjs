@@ -151,7 +151,7 @@ async function probar(tam) {
     await p.waitForTimeout(1200);
     comprobar((await numero()) === '2', 'la otra lectura no avanza');
     await foto('4b-otra-lectura');
-    await p.getByRole('tab', { name: 'Twist contra el ICE' }).click();
+    await p.getByRole('tab', { name: 'Twist: segundo bloqueo por el otro lado' }).click();
   });
 
   await flujo('pegar un vídeo', async () => {
