@@ -107,6 +107,10 @@ export interface Borrador extends Ampliacion {
   lecturas?: Partial<Record<Nivel, string>>;
   defensas?: { bien: DefensaRival[]; mal: DefensaRival[] };
   noUsar?: string[];
+  /** Lecturas animadas con botón propio en la pizarra; la primera usa los mismos pasos que la ficha. */
+  lecturasPista?: Sistema['lecturasPista'];
+  /** Frase final: qué equipo puede usarla. */
+  cierre?: string;
 }
 
 const FAMILIA: Record<Situacion, NonNullable<Sistema['familia']>> = {

@@ -7,10 +7,11 @@ import { ESPECIALES } from './especiales';
 import { EUROPA } from './europa';
 import type { Ampliacion, Clip, Entrada } from './formato';
 import { HORNS } from './horns';
+import { MAS } from './mas';
 import { SETS_NBA } from './setsNba';
 import { VIDEOS_BIBLIOTECA } from './videosBiblioteca';
 
-export const ENCICLOPEDIA: Entrada[] = [...HORNS, ...SETS_NBA, ...CONTINUIDADES, ...EUROPA, ...ESPECIALES, ...DEFENSAS];
+export const ENCICLOPEDIA: Entrada[] = [...HORNS, ...SETS_NBA, ...CONTINUIDADES, ...EUROPA, ...ESPECIALES, ...DEFENSAS, ...MAS];
 
 /** ¿Trae la ficha ampliada (nombre en inglés, lecturas, contras, fuentes…)? */
 export const esEntrada = (s: Sistema): s is Sistema & Ampliacion => typeof (s as Partial<Ampliacion>).situacion === 'string';

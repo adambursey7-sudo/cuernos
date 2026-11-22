@@ -38,9 +38,10 @@ describe('enciclopedia: cada ficha viene completa', () => {
       expect(ESCUELAS.some((e) => e.id === s.escuela), m).toBe(true);
       expect(SITUACIONES.some((e) => e.id === s.situacion), m).toBe(true);
       for (const t of [s.idea, s.objetivo, s.cuando, s.espacios, s.primeraLectura, s.segundaLectura, s.famosa]) expect(t?.length ?? 0, m).toBeGreaterThan(20);
-      expect(s.respuestasDefensa.length, m).toBeGreaterThanOrEqual(1);
-      expect(s.contras.length, m).toBeGreaterThanOrEqual(1);
-      expect(s.variantes?.length ?? 0, m).toBeGreaterThanOrEqual(1);
+      expect(s.respuestasDefensa.length, m).toBeGreaterThanOrEqual(3);
+      expect(s.contras.length, m).toBeGreaterThanOrEqual(3);
+      expect(s.variantes?.length ?? 0, m).toBeGreaterThanOrEqual(3);
+      if (s.lecturasPista?.length) expect(s.lecturasPista[0].pasos, `${m}: la primera lectura es la jugada de la ficha`).toBe(s.pasos);
       expect(s.claves.length, m).toBeGreaterThanOrEqual(2);
       expect(s.errores.length, m).toBeGreaterThanOrEqual(2);
       expect(s.ejercicios.length, m).toBeGreaterThanOrEqual(2);

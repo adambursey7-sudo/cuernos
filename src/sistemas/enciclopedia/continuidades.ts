@@ -5,6 +5,15 @@ import { bloqueo, bote, corte, entrada, pase, paso, type Borrador, type Fuente }
 const CC = 'https://www.coachesclipboard.net';
 const F_CC: Fuente = { titulo: "Coach's Clipboard (James Gels): sección de ataques (Offenses)", url: `${CC}/BasketballOffenses.html` };
 
+
+const TRIANGULO = [
+  paso('1 pasa a 2 en el ala y corta a la esquina: poste, ala y esquina forman el triángulo.', pase('1', '2'), corte('1', [140, 12])),
+  paso('3 se coloca arriba en la cima y 4 sube al codo del lado débil.', corte('3', [80, 100]), corte('4', [51, 58])),
+  paso('2 mete el balón al poste a 5.', pase('2', '5')),
+  paso('2 corta por encima del poste hacia el aro y 1 sube de la esquina al ala.', corte('2', [70, 30], [105, 50]), corte('1', [130, 70])),
+  paso('5 le devuelve el balón a 2 si su defensor se quedó atrás.', pase('5', '2')),
+];
+
 const FICHAS: Borrador[] = [
   // ---------------------------------------------------------------- Lee y reacciona
   {
@@ -203,13 +212,30 @@ const FICHAS: Borrador[] = [
     espacios: 'Lado fuerte: 5 en el poste bajo, 2 en el ala y 1 en la esquina (el triángulo). Arriba un exterior en la cima y el 4 en el codo del lado débil, separados unos 4,5 m para el juego de dos.',
     inicio: { '1': [100, 100], '2': [130, 70], '3': [50, 100], '4': [40, 40], '5': [94, 22] },
     balon: '1',
-    pasos: [
-      paso('1 pasa a 2 en el ala y corta a la esquina: poste, ala y esquina forman el triángulo.', pase('1', '2'), corte('1', [140, 12])),
-      paso('3 se coloca arriba en la cima y 4 sube al codo del lado débil.', corte('3', [80, 100]), corte('4', [51, 58])),
-      paso('2 mete el balón al poste a 5.', pase('2', '5')),
-      paso('2 corta por encima del poste hacia el aro y 1 sube de la esquina al ala.', corte('2', [70, 30], [105, 50]), corte('1', [130, 70])),
-      paso('5 le devuelve el balón a 2 si su defensor se quedó atrás.', pase('5', '2')),
+    pasos: TRIANGULO,
+    lecturasPista: [
+      { nombre: 'Pase al poste y corte', texto: 'Con el triángulo formado, 2 mete el balón a 5 y corta por encima de él; 5 se lo devuelve si su defensor se queda mirando.', pasos: TRIANGULO },
+      {
+        nombre: 'Si niegan el ala',
+        texto: 'El defensor de 2 no deja que el balón llegue al ala: 4 sube al poste alto, recibe de 1 y 2 corta por la espalda (lectura «blind pig»).',
+        pasos: [
+          paso('El defensor de 2 le niega el pase: 4 sube al poste alto y 1 da un bote hacia el centro.', bote('1', [90, 102]), corte('4', [72, 62])),
+          paso('1 pasa a 4 en el poste alto.', pase('1', '4')),
+          paso('2 corta por la espalda de su defensor hacia el aro.', corte('2', [84, 30])),
+          paso('4 pasa a 2 para la bandeja.', pase('4', '2')),
+        ],
+      },
+      {
+        nombre: 'Si ayudan sobre el poste',
+        texto: 'El defensor de la esquina baja a ayudar sobre 5: 5 saca el balón a 1, que tira desde la esquina.',
+        pasos: [
+          ...TRIANGULO.slice(0, 3),
+          paso('El defensor de 1 baja a cerrar a 5: 5 la saca a 1, solo en la esquina.', pase('5', '1')),
+        ],
+      },
     ],
+    noUsar: ['Si no hay un poste que sepa recibir de espaldas y pasar.', 'Si no hay tiempo de entrenarlo: necesita muchas sesiones para que todos lean igual.'],
+    cierre: 'Para equipos pacientes que pasan bien, con un interior que reparte desde el poste bajo.',
     primeraLectura: 'Con el triángulo formado, el primer pase buscado es al poste: si su defensor no está por delante, 5 juega de espaldas o reparte a los cortes.',
     segundaLectura: 'Si niegan el poste o el ala, el balón va a la cima y se juega en el lado débil con el 4 en el codo (juego de dos) o con la lectura del poste alto («blind pig»).',
     respuestasDefensa: ['Defender al poste por delante para negar la entrada.', 'Negar el pase al ala para que el triángulo no se forme.', 'Ayudar fuerte sobre el poste desde el lado débil.'],
@@ -219,7 +245,7 @@ const FICHAS: Borrador[] = [
     errores: ['Formar el triángulo con los jugadores demasiado juntos.', 'Forzar el pase al poste cuando está defendido por delante.', 'Que el lado débil se quede quieto mirando.'],
     ejercicios: ['3x0 formar el triángulo y meter al poste desde ala y esquina.', '4x4 poste, ala, esquina y cima con cortes tras pase al poste.', '5x5 obligando a pasar al poste antes de tirar.'],
     famosa: 'Lo desarrolló Tex Winter, que lo explicó en su libro «The Triple-Post Offense»; Phil Jackson lo llevó a seis títulos con los Chicago Bulls de Michael Jordan y a cinco con los Lakers de Kobe Bryant.',
-    fuentes: [{ titulo: "Coach's Clipboard: «Triangle Offense» (triángulo lateral y poste)", url: `${CC}/TriangleOffense.html` }, { titulo: 'Tex Winter: «The Triple-Post Offense» (libro)' }],
+    fuentes: [{ titulo: "Coach's Clipboard: «Triangle Offense» (triángulo lateral y poste)", url: `${CC}/TriangleOffense.html` }, { titulo: "Coach's Clipboard: «Triangle Offense, Part 2: two-man game options»", url: `${CC}/TriangleOffense-2-man-game.html` }, { titulo: 'Tex Winter: «The Triple-Post Offense» (libro)' }],
   },
   {
     id: 'triangulo-blind-pig',
@@ -248,7 +274,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'Si la ayuda tapa el corte, 5 está de cara al aro en el poste alto: tira, entra o pasa al lado del triángulo.',
     respuestasDefensa: ['El defensor de 5 lo acompaña hasta el poste alto y niega el pase.', 'Ayuda del lado del triángulo en la zona sobre el corte.', 'Dejar de negar el ala para que no haya puerta atrás.'],
     contras: ['Si siguen a 5, el poste bajo queda vacío para el corte de 4 con pase directo de 3.', 'Si ayudan sobre el corte, 5 pasa al que deja libre la ayuda.', 'Si no niegan, 4 recibe en el ala y el triángulo sigue normal.'],
-    variantes: ['Hacerlo con el 4 subiendo del lado débil en vez del 5.', 'Lectura «pinch post»: el que pasa al poste alto recibe una entrega en mano al salir.'],
+    variantes: ['Hacerlo con el 4 subiendo del lado débil en vez del 5.', 'Lectura «pinch post»: el que pasa al poste alto recibe una entrega en mano al salir.', 'El mismo corte por la espalda fuera del triángulo (Princeton, cinco abiertos): cuando niegan el ala y un interior aparece en el poste alto.'],
     claves: ['El interior aparece en el poste alto en el momento de la negación, no antes.', 'El corte por la espalda sale con un paso de amago hacia fuera.', 'Pase picado o por encima, nunca flotado.'],
     errores: ['El interior llega tarde y el ala ya ha cortado.', 'El ala corta sin que el balón esté en el poste alto.', 'Nadie ocupa el ala tras el corte.'],
     ejercicios: ['3x0 negación, subida al poste alto y corte por la espalda.', '3x3 con un defensor que niega fuerte el ala.', '5x5 con el triángulo formado y punto extra por canasta tras blind pig.'],

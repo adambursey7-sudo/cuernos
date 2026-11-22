@@ -1,5 +1,7 @@
 // Enciclopedia de jugadas: escuelas europeas y diferencias de reglas FIBA y NBA. Formato y reglas en ./formato.ts.
+import type { Paso } from '../tipos';
 import { bloqueo, bote, corte, entrada, pase, paso, type Borrador, type Fuente } from './formato';
+
 
 const F_FIBA_CLINICAS: Fuente = { titulo: 'FIBA Europe Coaching: material de clínicas sobre bloqueo directo y ataque en Europa' };
 const F_FASTMODEL: Fuente = { titulo: 'FastModel Sports: blog de jugadas (busca «EuroLeague» o el nombre del equipo)', url: 'https://fastmodelsports.com' };
@@ -13,6 +15,14 @@ const F_FIBA_REGLAS: Fuente = {
 const F_NBA_10: Fuente = { titulo: 'Reglamento oficial de la NBA, regla 10, sección VII (tres segundos defensivos)', url: 'https://official.nba.com/rule-no-10-violations-and-penalties' };
 const F_NBA_1: Fuente = { titulo: 'Reglamento oficial de la NBA, regla 1 (medidas de la pista y línea de tres)', url: 'https://official.nba.com/rule-no-1-court-dimensions-equipment/' };
 const F_NBA_11: Fuente = { titulo: 'Reglamento oficial de la NBA, regla 11 (interferencia y tapón ilegal)', url: 'https://official.nba.com/rule-no-11-basket-interference-goaltending' };
+
+const DIRECTO_EXTERIORES: Paso[] = [
+  paso('2 sube desde el ala izquierda y bloquea al defensor de 1 por su lado derecho.', bloqueo('2', [84, 98])),
+  paso('1 bota hacia la derecha por el bloqueo de 2.', bote('1', [110, 86], [84, 112])),
+  paso('2 se abre hacia la izquierda, por fuera de la línea de tres (pick and pop).', corte('2', [56, 104])),
+  paso('1 pasa a 2, que tira si su defensor se ha quedado con 1.', pase('1', '2')),
+  paso('Si el defensor llega corriendo, 2 ataca el cierre botando hacia el codo.', bote('2', [58, 66])),
+];
 
 const FICHAS: Borrador[] = [
   // ---------- Escuelas europeas ----------
@@ -69,15 +79,41 @@ const FICHAS: Borrador[] = [
     espacios: '1 arriba con balón; 2 en la parte alta izquierda, cerca para bloquear; 3 y 4 en las esquinas; 5 en la línea de fondo derecha, fuera de la zona, listo para recibir bajo el aro. Los grandes no estorban arriba.',
     inicio: { '1': [75, 104], '2': [30, 80], '3': [140, 14], '4': [10, 14], '5': [104, 18] },
     balon: '1',
-    pasos: [
-      paso('2 sube desde el ala izquierda y bloquea al defensor de 1 por su lado derecho.', bloqueo('2', [84, 98])),
-      paso('1 bota hacia la derecha por el bloqueo de 2.', bote('1', [110, 86], [84, 112])),
-      paso('2 se abre hacia la izquierda, por fuera de la línea de tres (pick and pop).', corte('2', [56, 104])),
-      paso('1 pasa a 2, que tira si su defensor se ha quedado con 1.', pase('1', '2')),
-      paso('Si el defensor llega corriendo, 2 ataca el cierre botando hacia el codo.', bote('2', [58, 66])),
+    pasos: DIRECTO_EXTERIORES,
+    lecturasPista: [
+      {
+        nombre: 'Se abre y tira',
+        texto: 'Si los dos defensores se van con 1, 2 se abre detrás de la línea de tres y recibe solo para tirar.',
+        pasos: DIRECTO_EXTERIORES,
+      },
+      {
+        nombre: 'Si cambian',
+        texto: 'Si los defensores se preparan para cambiar, 2 no llega a bloquear: se va hacia el aro (slip) y recibe antes de que el cambio se haga.',
+        pasos: [
+          paso('2 sube como para bloquear y los dos defensores se hablan para cambiar.', corte('2', [68, 94])),
+          paso('2 no llega a bloquear y se va hacia el aro por el centro; 1 bota hacia la derecha para llevarse a su defensor.', corte('2', [72, 30]), bote('1', [100, 92])),
+          paso('1 pasa a 2, que llega cortando hacia el aro.', pase('1', '2')),
+          paso('Si el defensor de 5 sale a tapar a 2, 5 se mete bajo el aro y 2 se la deja.', corte('5', [92, 14]), pase('2', '5')),
+        ],
+      },
+      {
+        nombre: 'Si siguen a 2',
+        texto: 'Si el defensor de 2 no se separa de él, nadie frena a 1: ataca hacia el aro y, si sale el grande, pasa a 5.',
+        pasos: [
+          paso('2 sube desde el ala izquierda y bloquea al defensor de 1 por su lado derecho.', bloqueo('2', [84, 98])),
+          paso('1 bota hacia la derecha por el bloqueo de 2.', bote('1', [110, 86], [84, 112])),
+          paso('2 se abre arriba pero su defensor se va con él: 1 tiene el camino libre y bota hacia el aro.', corte('2', [56, 104]), bote('1', [96, 42])),
+          paso('Si el defensor de 5 sale a frenar a 1, 5 se mete bajo el aro y 1 le pasa.', corte('5', [96, 14]), pase('1', '5')),
+        ],
+      },
     ],
-    primeraLectura: 'Si los dos defensores se van con 1, 2 queda solo para tirar de tres.',
-    segundaLectura: 'Si cambian, 1 ataca al defensor nuevo o 2 se va hacia el aro (slip) antes de bloquear; si llegan tarde al tiro, 2 ataca el cierre.',
+    noUsar: [
+      'Si el que bloquea no amenaza con el tiro: su defensor ayuda sin miedo y la jugada pierde el sentido.',
+      'Si el que bota no sabe atacar el cambio ni leer el slip: contra una defensa que cambia todo, se queda en nada.',
+    ],
+    cierre: 'Lo puede usar un equipo con dos exteriores que botan y tiran, aunque no tenga un pívot dominante.',
+    primeraLectura: '1 mira al defensor de 2: si los dos defensores se van con 1, 1 pasa atrás a 2, que se ha abierto detrás de la línea de tres y tira al recibir.',
+    segundaLectura: 'Si cambian antes del bloqueo, 2 se va hacia el aro (slip) y 1 le pasa; si el defensor de 2 no se separa de él, 1 ataca el aro botando; si llegan tarde al tiro, 2 ataca el cierre botando hacia el codo.',
     respuestasDefensa: ['Cambiar siempre: al ser dos exteriores, no hay desajuste de tamaño.', 'Que el defensor de 2 se quede pegado a 2 y no ayude.', 'Ayuda del defensor de 5 sobre el bote de 1.'],
     contras: ['Contra el cambio anticipado, 2 corta al aro sin llegar a bloquear (slip).', 'Si se quedan pegados a 2, 1 tiene ventaja de bote hacia el centro.', 'Si ayuda el de 5, pase a 5 en la línea de fondo.'],
     variantes: ['Amago de bloqueo (ghost): 2 hace como que bloquea y se abre sin tocar a nadie.', 'Directo entre exteriores seguido de un directo del pívot (dos bloqueos seguidos).', 'Hacerlo en el ala con el pívot en la esquina contraria.'],
@@ -259,7 +295,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'Si el grande sale a frenar a 1, 5 rueda solo; si ayuda la esquina izquierda, pase a 2.',
     respuestasDefensa: ['Que el defensor de 1 no se adelante y espere al bloqueo.', 'Que el grande se quede entre 1 y el aro para frenar el rechazo.', 'Ayuda temprana de la esquina del lado del rechazo.'],
     contras: ['Si el defensor espera, 1 usa el bloqueo normal.', 'Si el grande frena el rechazo, 5 rueda a su espalda.', 'Si ayuda la esquina, pase a 2 para tirar.'],
-    variantes: ['Rechazo y bloqueo nuevo del pívot hacia el otro lado (re-screen o twist).', 'Rechazo en el ala hacia la línea de fondo.'],
+    variantes: ['Rechazo y bloqueo nuevo del pívot hacia el otro lado (re-screen o twist).', 'Rechazo en el ala hacia la línea de fondo.', 'En un bloqueo directo en transición (drag), rechazarlo hacia el lado contrario cuando el defensor se coloca pronto para cerrarlo.'],
     claves: ['El amago tiene que ser creíble: un bote hacia el bloqueo.', '1 mira a su defensor, no al bloqueo.', 'El lado del rechazo tiene que estar despejado.'],
     errores: ['Rechazar siempre, aunque el defensor no se adelante.', '5 se queda quieto tras el rechazo y no amenaza.', 'Un compañero está en el camino del rechazo.'],
     ejercicios: ['1x1 con un bloqueador fijo: leer al defensor y usar o rechazar.', '2x2 bloqueo directo con defensor que a veces se adelanta.', '5x5 jugando solo bloqueo directo: el rechazo cuenta doble.'],
@@ -293,7 +329,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'Con el balón en manos de 5, si nadie le sale, tira o entra; si baja la ayuda del defensor de 4, pase a 4; si ayuda la esquina, pase a 2 o a 3.',
     respuestasDefensa: ['Que un defensor del lado contrario suba a tapar a 5 en la línea de tiro libre.', 'No hacer blitz y defender el bloqueo hundido.', 'Presionar el pase de 1 con los brazos arriba.'],
     contras: ['Si suben a 5, queda libre el atacante que ese defensor dejó (4 o la esquina).', 'Si se hunden, 1 tira o 5 se abre a tirar.', 'Si tapan el pase, 1 se aleja otro bote y pasa atrás.'],
-    variantes: ['Short roll hacia el codo en vez del centro.', 'Pívot que se abre fuera (pop) en vez de quedarse en la línea de tiro libre.'],
+    variantes: ['Short roll hacia el codo en vez del centro.', 'Pívot que se abre fuera (pop) en vez de quedarse en la línea de tiro libre.', 'Short roll en un bloqueo lateral: el pívot se para en el codo del lado del balón y juega desde ahí.'],
     claves: ['5 se para y se enseña con las manos arriba, de cara al balón.', '1 se aleja de la presión antes de pasar.', '5 recibe y se gira de cara al aro enseguida.'],
     errores: ['5 rueda hasta el aro y deja a 1 sin salida.', '1 bota hacia la línea de fondo y se mete en una trampa.', '5 recibe y se queda de espaldas sin ver el 4 contra 3.'],
     ejercicios: ['3x0 pase al pívot en la línea de tiro libre y lectura.', '2x2 contra blitz: el base tiene que pasar al short roll.', '5x5 con defensa obligada a hacer blitz.'],
@@ -363,7 +399,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'Si el defensor de 3 o de 4 ayuda, 5 o 1 pasan a ese tirador; si el grande se hunde, 1 entra o tira.',
     respuestasDefensa: ['Mandar a 1 hacia la línea de fondo con ICE.', 'Cambiar para que no haya rueda libre.', 'Ayuda temprana desde la esquina izquierda (tag).'],
     contras: ['Contra ICE, 1 rechaza y ataca el centro con 5 rodando por detrás.', 'Contra el cambio, 1 aísla al grande en el lado vacío.', 'Contra la ayuda, pase cruzado al tirador libre.'],
-    variantes: ['Lado vacío con un pívot que se abre (pop).', 'Con un tirador en la esquina del lado vacío que sube cuando ayudan.'],
+    variantes: ['Lado vacío con un pívot que se abre (pop).', 'Con un tirador en la esquina del lado vacío que sube cuando ayudan.', 'Lado vacío en transición: el pívot llega corriendo (drag) y bloquea antes de que la defensa se coloque.'],
     claves: ['El lado vacío se crea antes del bloqueo.', '1 lleva el bote lejos para estirar al defensor del bloqueo.', 'Los tres del otro lado no se acercan: su trabajo es estirar la ayuda.'],
     errores: ['Alguien vuelve al lado vacío y estorba.', '5 rueda hacia el centro y se encuentra la ayuda.', '1 no mira el pase cruzado.'],
     ejercicios: ['2x2 en media pista con un lado vacío.', '3x3 lado vacío + un tirador en la esquina contraria.', '5x5 jugando solo directos en lado vacío.'],
@@ -398,7 +434,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'Si el defensor de 4 sale con él, la zona se vacía y 5 recibe la rueda. En la NBA ese defensor ya habría tenido que salir por los 3 segundos defensivos.',
     respuestasDefensa: ['Dejar al grande en la zona y aceptar el tiro de 4.', 'Que el defensor de una esquina ayude a la rueda y el grande salga a 4.', 'Cambiar el bloqueo para no necesitar ayuda.'],
     contras: ['Si el grande se queda, 4 tiene que ser una amenaza de tiro: si no tira, pon a otro en ese sitio.', 'Si ayuda la esquina, el pase cruzado a la esquina queda libre.', 'Contra el cambio, castigar el desajuste.'],
-    variantes: ['Poner a un tirador en lugar de 4 para que el grande no se atreva a quedarse.', 'Que 4 corte a la línea de fondo (dunker) cuando su defensor sale.'],
+    variantes: ['Poner a un tirador en lugar de 4 para que el grande no se atreva a quedarse.', 'Que 4 corte a la línea de fondo (dunker) cuando su defensor sale.', 'Abrir a 4 en la esquina en vez de en la línea de fondo, para que su defensor tenga que elegir desde más lejos.'],
     claves: ['En FIBA solo hay 3 segundos en ataque (art. 26): el defensor puede estar en la zona lo que quiera.', 'En la NBA el defensor tiene que estar a un brazo de un atacante o salir de la zona en 3 segundos (regla 10, sección VII).', 'Contra un grande que espera, el ataque necesita tiradores y movimiento para vaciar la zona.'],
     errores: ['Copiar jugadas NBA pensando que la zona estará vacía.', 'Dejar a un no tirador en el lado débil: su defensor vive en la zona.', 'Rodar siempre al aro sin mirar quién espera.'],
     ejercicios: ['3x2 bloqueo directo con un defensor que espera en la zona.', '4x4 lado débil: el tirador lee si su defensor se queda dentro.', '5x5 con reglas NBA y luego FIBA: comparar cuántas ruedas acaban en canasta.'],
@@ -432,7 +468,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'En FIBA la esquina queda más cerca del aro y del defensor que ayuda, que vuelve antes: hay que pasar rápido o atacar el cierre por la línea de fondo.',
     respuestasDefensa: ['Ayudar poco desde la esquina y dejar la penetración al grande.', 'Cerrar fuerte la esquina y mandar a 3 hacia la línea de fondo.', 'Rotar desde arriba en vez de desde la esquina.'],
     contras: ['Si no ayudan, 1 sigue hasta el aro.', 'Si cierran fuerte, bote hacia la línea de fondo y pase al grande.', 'Si rotan desde arriba, el pase atrás a 2 queda libre.'],
-    variantes: ['Penetración por el centro y doble a las dos esquinas.', 'Tirador que sube de la esquina al ala (lift) en lugar de bajar.'],
+    variantes: ['Penetración por el centro y doble a las dos esquinas.', 'Tirador que sube de la esquina al ala (lift) en lugar de bajar.', 'Penetración por la línea de fondo y pase atrás al ala o a la esquina contraria (pase cruzado).'],
     claves: ['FIBA: 6,75 m arriba y 6,60 m en la esquina (art. 2.5.4).', 'NBA: 7,24 m arriba (23 pies y 9 pulgadas) y unos 6,70 m en la esquina (22 pies) (regla 1).', 'En FIBA el tirador de esquina tiene que pisar fuera de la línea: está a solo 90 cm de la banda.'],
     errores: ['Pisar la línea en la esquina por ir demasiado pegado a la banda.', 'Pensar que en FIBA la esquina da un tiro mucho más fácil.', 'Esperar al pase en la esquina sin moverse: en FIBA el defensor llega antes.'],
     ejercicios: ['Tiro desde las esquinas marcando la línea FIBA y la NBA.', '3x2 penetrar y doblar a la esquina.', '5x5 penetrar y doblar con cierres de verdad.'],
@@ -466,7 +502,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'Si el central se queda abajo, 4 tira desde la línea de tiro libre o pasa al ala contraria, donde la zona llega tarde.',
     respuestasDefensa: ['Cerrar el pase al centro con los dos de arriba.', 'Que el central suba y un ala de abajo cierre bajo el aro.', 'Cambiar a una zona 1-3-1 que ya tiene a alguien en la línea de tiro libre.'],
     contras: ['Si cierran el centro, pases rápidos de ala a ala.', 'Si cierra un ala de abajo, la esquina de ese lado queda libre.', 'Contra la 1-3-1, atacar las esquinas y la línea de fondo.'],
-    variantes: ['Con 5 en la línea de tiro libre y 4 por detrás.', 'Con un tirador en la esquina en lugar de un grande en la línea de fondo.'],
+    variantes: ['Con 5 en la línea de tiro libre y 4 por detrás.', 'Con un tirador en la esquina en lugar de un grande en la línea de fondo.', 'Colocarse en 1-3-1 contra la 2-3: uno arriba, dos alas, uno en la línea de tiro libre y otro corriendo la línea de fondo.'],
     claves: ['FIBA no limita las defensas: las zonas son legales y no hay 3 segundos defensivos (el art. 26 solo afecta al ataque).', 'En la NBA, la regla 10 (sección VII) obliga a que nadie se quede en la zona más de 3 segundos sin defender a un brazo de un atacante.', 'El jugador que recibe en el centro se gira de cara al aro enseguida.'],
     errores: ['Atacar la zona botando y sin pasar.', 'Que nadie ocupe el centro de la zona.', 'Copiar ataques NBA que no están pensados contra zonas cerradas.'],
     ejercicios: ['4x0 contra una zona imaginaria: pase, aparición en el centro y pase bajo el aro.', '5x5 contra zona 2-3: canasta tras pase al centro vale doble.', '5x5 con la defensa cambiando de individual a zona.'],
@@ -500,7 +536,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'Ni en FIBA ni en la NBA se puede colgar del aro ni mover el aro o el tablero para cambiar el bote del balón: eso es interferencia.',
     respuestasDefensa: ['Cerrar el rebote antes de que el balón llegue al aro.', 'En FIBA, el defensor también puede sacar el balón del aro (salvo si ya está dentro de la canasta).', 'Mandar a un exterior a ayudar en el rebote.'],
     contras: ['Si cierran el rebote, 4 y 5 cruzan para cambiar de defensor.', 'Si la defensa saca el balón del aro, el exterior que ha bajado recoge el rechace.', 'Balance defensivo: 1 sube siempre para frenar el contraataque.'],
-    variantes: ['Rebote ofensivo con tres jugadores y dos atrás.', 'Tiro de esquina con el grande del lado contrario entrando al rebote.'],
+    variantes: ['Rebote ofensivo con tres jugadores y dos atrás.', 'Tiro de esquina con el grande del lado contrario entrando al rebote.', 'Entrada a canasta con un interior siguiendo la jugada por el otro lado del aro para palmear si falla.'],
     claves: ['FIBA, art. 31: las restricciones del tapón ilegal acaban cuando el balón toca el aro.', 'NBA, regla 11: no se puede tocar el balón ni el aro mientras el balón está sobre el aro, ni el balón dentro del cilindro.', 'Nunca tocar el aro ni el tablero mientras el balón está en el aro.'],
     errores: ['Esperar a que caiga el balón por miedo a que piten interferencia en FIBA.', 'Agarrar el aro al palmear.', 'Que un defensor saque el balón cuando ya está dentro de la canasta.'],
     ejercicios: ['Palmeos por parejas: un entrenador tira y el balón toca el aro.', '2x2 rebote ofensivo tras tiro del entrenador.', '5x5 con punto extra por canasta de rebote ofensivo.'],

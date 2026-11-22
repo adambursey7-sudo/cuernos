@@ -11,6 +11,24 @@ const F_COACHES: Fuente = { titulo: "Coach's Clipboard (James Gels): la serie Ho
 const F_FIBA: Fuente = { titulo: 'FIBA Europe Coaching: material de clínicas sobre ataque en Horns y bloqueo directo' };
 const F_FASTMODEL: Fuente = { titulo: 'FastModel Sports: blog de jugadas (busca «Horns»)', url: 'https://fastmodelsports.com' };
 
+
+const FLARE = [
+  paso('1 pasa a 4 en el codo izquierdo.', pase('1', '4')),
+  paso('5 sube a poner un bloqueo hacia fuera al defensor de 1.', bloqueo('5', [86, 95])),
+  paso('1 se abre hacia el ala derecha por detrás del bloqueo de 5.', corte('1', [125, 80], [92, 112])),
+  paso('5 se va hacia el aro mientras 4 pasa a 1 para el tiro.', corte('5', [80, 30]), pase('4', '1')),
+  paso('Si salen a 1 a tiempo, 1 ataca hacia dentro y busca a 5 o a 3 en la esquina.', bote('1', [108, 58])),
+];
+
+const TWIST = [
+  paso('5 sube a poner el bloqueo directo a 1.', bloqueo('5', [86, 94])),
+  paso('1 empieza a usar el bloqueo hacia la derecha.', bote('1', [108, 90], [90, 110])),
+  paso('5 se gira y vuelve a bloquear al defensor de 1, ahora por el otro lado (el «twist»).', bloqueo('5', [98, 96])),
+  paso('1 cambia de dirección y bota hacia el centro y la izquierda por el nuevo bloqueo.', bote('1', [62, 86], [115, 115])),
+  paso('5 rueda al aro y 4 se abre para dejarle sitio.', corte('5', [80, 30]), corte('4', [38, 88])),
+  paso('1 pasa a 5 si su defensor ayudó en el bote; si no, tira o busca la esquina.', pase('1', '5')),
+];
+
 const FICHAS: Borrador[] = [
   {
     id: 'horns-flare',
@@ -28,13 +46,34 @@ const FICHAS: Borrador[] = [
     espacios: ESPACIOS,
     inicio: CUERNOS,
     balon: '1',
-    pasos: [
-      paso('1 pasa a 4 en el codo izquierdo.', pase('1', '4')),
-      paso('5 sube a poner un bloqueo hacia fuera al defensor de 1.', bloqueo('5', [86, 95])),
-      paso('1 se abre hacia el ala derecha por detrás del bloqueo de 5.', corte('1', [125, 80], [92, 112])),
-      paso('5 se va hacia el aro mientras 4 pasa a 1 para el tiro.', corte('5', [80, 30]), pase('4', '1')),
-      paso('Si salen a 1 a tiempo, 1 ataca hacia dentro y busca a 5 o a 3 en la esquina.', bote('1', [108, 58])),
+    pasos: FLARE,
+    lecturasPista: [
+      { nombre: 'Tiro tras el flare', texto: 'El defensor de 1 se queda en el bloqueo de 5: 4 pasa a 1 abierto en el ala y 1 tira.', pasos: FLARE },
+      {
+        nombre: 'Si cambian',
+        texto: 'El defensor de 5 sale con 1: 5 corta al aro con el pequeño a la espalda y 4 le pasa por encima.',
+        pasos: [
+          paso('1 pasa a 4 en el codo izquierdo.', pase('1', '4')),
+          paso('5 sube a poner el bloqueo hacia fuera al defensor de 1.', bloqueo('5', [86, 95])),
+          paso('1 se abre al ala derecha; los defensores cambian y el de 5 se va con 1.', corte('1', [125, 80], [92, 112])),
+          paso('5 corta al aro con el pequeño detrás y 4 le da el pase por encima.', corte('5', [82, 28]), pase('4', '5')),
+          paso('Si la ayuda llega desde la esquina, 5 la saca a 3 para el tiro.', pase('5', '3')),
+        ],
+      },
+      {
+        nombre: 'Si se adelanta',
+        texto: 'El defensor de 1 pasa por delante del bloqueo para llegar antes al ala: 1 corta por su espalda al aro y 4 le pasa.',
+        pasos: [
+          paso('1 pasa a 4 en el codo izquierdo.', pase('1', '4')),
+          paso('5 sube a poner el bloqueo hacia fuera al defensor de 1.', bloqueo('5', [86, 95])),
+          paso('El defensor se adelanta hacia el ala: 1 cambia de dirección y corta por la espalda hacia el aro.', corte('1', [78, 30])),
+          paso('4 pasa a 1 cerca del aro.', pase('4', '1')),
+          paso('Si ayuda el defensor de 3, 1 la saca a la esquina.', pase('1', '3')),
+        ],
+      },
     ],
+    noUsar: ['Si el base no tira de tres: su defensor pasará por debajo del bloqueo y el flare no da ventaja.', 'Si 4 no sabe pasar desde el codo de cara al aro.'],
+    cierre: 'Para equipos con un base o un escolta tirador y un interior que pase bien desde el codo.',
     primeraLectura: 'Si el defensor de 1 se queda atrapado en el bloqueo, 4 le pasa y tira de tres desde el ala.',
     segundaLectura: 'Si cambian o la defensa de 5 ayuda en el tiro, 5 se va al aro y recibe de 4 o de 1; la esquina de 3 queda libre si su defensor ayuda.',
     respuestasDefensa: ['Cambiar el bloqueo hacia fuera para que nunca quede libre el tirador.', 'Que el defensor de 1 pase por delante del bloqueo, adelantándose al ala.', 'Negar el pase al codo para que la jugada no empiece.'],
@@ -63,19 +102,35 @@ const FICHAS: Borrador[] = [
     espacios: ESPACIOS,
     inicio: CUERNOS,
     balon: '1',
-    pasos: [
-      paso('5 sube a poner el bloqueo directo a 1.', bloqueo('5', [86, 94])),
-      paso('1 empieza a usar el bloqueo hacia la derecha.', bote('1', [108, 90], [90, 110])),
-      paso('5 se gira y vuelve a bloquear al defensor de 1, ahora por el otro lado (el «twist»).', bloqueo('5', [98, 96])),
-      paso('1 cambia de dirección y bota hacia el centro y la izquierda por el nuevo bloqueo.', bote('1', [62, 86], [115, 115])),
-      paso('5 rueda al aro y 4 se abre para dejarle sitio.', corte('5', [80, 30]), corte('4', [38, 88])),
-      paso('1 pasa a 5 si su defensor ayudó en el bote; si no, tira o busca la esquina.', pase('1', '5')),
+    pasos: TWIST,
+    lecturasPista: [
+      { nombre: 'Twist contra el ICE', texto: 'El defensor de 1 se adelanta hacia la derecha: 5 se gira, bloquea por el otro lado y 1 entra al centro.', pasos: TWIST },
+      {
+        nombre: 'Si cambian',
+        texto: 'Cambian el primer bloqueo: no hace falta el twist. 5 se gira, sella al pequeño y corta al aro.',
+        pasos: [
+          paso('5 sube a poner el bloqueo directo a 1.', bloqueo('5', [86, 94])),
+          paso('1 usa el bloqueo hacia la derecha y los defensores cambian.', bote('1', [108, 90], [90, 110])),
+          paso('5 sella al pequeño que le ha tocado y corta al aro; 4 se abre para vaciar la zona.', corte('5', [84, 30]), corte('4', [38, 88])),
+          paso('1 le pasa por encima del pequeño.', pase('1', '5')),
+        ],
+      },
+      {
+        nombre: 'Si ayuda la esquina',
+        texto: 'El defensor de 3 baja a frenar a 5, que rueda: 1 pasa cruzado a 3 en la esquina para tirar.',
+        pasos: [
+          ...TWIST.slice(0, 5),
+          paso('El defensor de 3 se mete a tapar a 5: 1 pasa cruzado a 3, solo en la esquina.', pase('1', '3')),
+        ],
+      },
     ],
+    noUsar: ['Si el rival cambia todos los bloqueos: el twist pierde sentido y es mejor buscar el desajuste.', 'Si el bloqueador no gira rápido: un segundo bloqueo lento solo da faltas en ataque.'],
+    cierre: 'Para equipos con un base que cambia bien de dirección y un interior ágil, contra rivales que defienden el bloqueo con ICE.',
     primeraLectura: 'Si el defensor de 1 se adelanta hacia la derecha, el segundo bloqueo lo deja detrás: 1 entra al centro con ventaja.',
     segundaLectura: 'Si el defensor de 5 sale a frenar a 1, 5 se va al aro y recibe; si ayuda la esquina, pase a 2.',
     respuestasDefensa: ['Cambiar los dos bloqueos para no quedar detrás.', 'Que el defensor de 5 se quede alto y enseñe la mano tras el giro.', 'Ayuda temprana desde la esquina (tag) sobre el que rueda.'],
     contras: ['Con cambio, 1 ataca al grande que le ha tocado en el bote o 5 sella al pequeño cerca del aro.', 'Si el grande se queda alto, 5 rueda pronto (slip) antes del segundo bloqueo.', 'Si la esquina ayuda, pase cruzado a la esquina para tirar.'],
-    variantes: ['Twist con 4 en vez de 5, según dónde esté el desajuste.', 'Después del twist, 4 bloquea al que rueda para que se abra arriba (Spain).'],
+    variantes: ['Twist con 4 en vez de 5, según dónde esté el desajuste.', 'Después del twist, 4 bloquea al que rueda para que se abra arriba (Spain).', 'Twist en un bloqueo directo lateral, en el ala, cuando el defensor manda al base hacia la banda.'],
     claves: ['El giro de 5 es rápido: tres pasos, no un paseo.', '1 lleva al defensor con el primer bote, sin salir del todo del bloqueo.', '4 abre el lado izquierdo antes de que llegue el bote.'],
     errores: ['5 se mueve mientras bloquea (falta en ataque).', '1 se va demasiado lejos con el primer bote y el segundo bloqueo no le sirve.', '4 se queda en el codo y tapa el camino al centro.'],
     ejercicios: ['2x0 bloqueo, giro y segundo bloqueo.', '2x2 contra un defensor que hace ICE.', '4x4 Cuernos Twist con la ayuda de la esquina.'],
@@ -109,7 +164,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'Si los dos defensores se quedan con 2, 4 está solo rodando al aro; si ayuda 5, el pase es para él en el codo.',
     respuestasDefensa: ['Cambiar en la entrega.', 'Adelantarse a la entrega (ponerse en el camino de 2) para mandarlo a la línea de fondo.', 'Defensor de 4 hundido en la zona para tapar la rueda.'],
     contras: ['Si se adelantan, 2 corta por la espalda hacia el aro y 4 le pasa (puerta atrás).', 'Contra el cambio, 4 sella al pequeño y pide dentro.', 'Si hunden al grande, 4 se queda fuera y tira o repite la entrega con 1.'],
-    variantes: ['La misma entrega por el lado derecho con 5 y 3.', 'Amagar la entrega y que 4 se quede el balón para atacar.'],
+    variantes: ['La misma entrega por el lado derecho con 5 y 3.', 'Amagar la entrega y que 4 se quede el balón para atacar.', 'Entrega y bloqueo directo seguido: tras entregar, 4 vuelve a bloquear a 2 en el ala.'],
     claves: ['La entrega es en mano, con el cuerpo de 4 entre el defensor y el balón.', '2 no sube hasta que 4 empieza a botar.', '1 llena el ala contraria para que su defensor no ayude.'],
     errores: ['La entrega se convierte en un pase de lejos.', '2 llega parado y no gana nada.', '5 se queda en el codo y tapa la rueda de 4.'],
     ejercicios: ['2x0 bote del interior y entrega al exterior.', '3x3 entrega en el ala con un defensor que se adelanta.', '5x5 empezar en Cuernos y acabar con una entrega.'],
@@ -144,7 +199,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'Si ayudan en el corte, 4 se queda solo al bajar al poste o 2 tira desde el ala.',
     respuestasDefensa: ['El defensor de 1 salta hacia el balón tras el pase (jump to the ball) y corta el camino.', 'El defensor de 4 cambia sobre el corte.', 'Ayuda del lado débil desde la esquina.'],
     contras: ['Si el defensor salta al balón, 1 corta por detrás de 4 en vez de por delante.', 'Contra el cambio, 4 continúa al aro con el pequeño detrás.', 'Si ayuda la esquina, pase a 2 o a 3 para tirar.'],
-    variantes: ['Hacer el rip hacia el codo del pase y no hacia el otro.', 'Que el rip lo haga el 2 subiendo de la esquina.'],
+    variantes: ['Hacer el rip hacia el codo del pase y no hacia el otro.', 'Que el rip lo haga el 2 subiendo de la esquina.', 'Rip y bloqueo abajo: tras el corte, 4 baja a bloquear para que 2 suba a recibir arriba.'],
     claves: ['1 corta en el momento del pase, no después de mirar.', '4 se queda quieto y con los pies abiertos.', 'El pase de 5 va al lado contrario del defensor.'],
     errores: ['1 corta lento y el defensor llega antes.', '4 se mueve al bloquear.', 'Nadie ocupa el hueco del base arriba.'],
     ejercicios: ['3x0 pase al codo y corte rip.', '3x3 rip con un defensor que salta al balón.', '5x5 Cuernos con punto doble por bandeja tras el corte.'],
@@ -178,7 +233,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'Si la defensa tapa la rueda, el que se abre arriba (4) tira o ataca su defensor que llega tarde.',
     respuestasDefensa: ['Cambiar el primer bloqueo y quedarse con el segundo.', 'Mandar al base hacia la banda antes del primer bloqueo (ICE).', 'Hundir a los dos grandes en la zona y dejar el tiro de lejos.'],
     contras: ['Contra el cambio, el base ataca al grande o pasa al pequeño desajustado cerca del aro.', 'Si hacen ICE, el base cambia de dirección y usa solo el segundo bloqueo.', 'Si se hunden, el que se abre tira de tres.'],
-    variantes: ['El que rueda es 4 y el que se abre es 5, según quién tire.', 'Hacia la derecha con los papeles cambiados.'],
+    variantes: ['El que rueda es 4 y el que se abre es 5, según quién tire.', 'Hacia la derecha con los papeles cambiados.', 'En contraataque, el mismo doble bloqueo con los dos grandes llegando en carrera (double drag).'],
     claves: ['Los dos bloqueos van seguidos, casi pegados, con 4 a un paso por delante de 5.', 'El base no acelera hasta pasar el segundo bloqueo.', 'Uno rueda y el otro se abre: nunca los dos al aro.'],
     errores: ['Los dos interiores ruedan y se pisan en la zona.', 'El base sale entre los dos bloqueos.', 'Las esquinas se acercan y traen a su defensor.'],
     ejercicios: ['3x0 doble bloqueo, rueda y apertura.', '3x3 contra defensa que cambia el primer bloqueo.', '5x5 empezar en 77 con dos lecturas.'],
@@ -213,7 +268,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'Si el defensor de 4 ayuda en la rueda, 4 está solo arriba para tirar de tres.',
     respuestasDefensa: ['Cambiar todo, incluido el bloqueo por la espalda.', 'El defensor de 4 se queda con 4 y deja la rueda al grande.', 'Hacer ICE para que el base no llegue al centro.'],
     contras: ['Contra el cambio, el que rueda tiene a un pequeño: pase alto.', 'Si se quedan con 4, el bloqueo de espalda sí libra a 5.', 'Contra ICE, cambiar el lado del bloqueo y que el base rechace.'],
-    variantes: ['Con un exterior (2) como bloqueador de espalda en vez de 4: más tirador arriba.', 'Lanzado desde un ataque de cinco abiertos.'],
+    variantes: ['Con un exterior (2) como bloqueador de espalda en vez de 4: más tirador arriba.', 'Lanzado desde un ataque de cinco abiertos.', 'España lateral: el mismo dibujo con el bloqueo directo en el ala en vez de arriba.'],
     claves: ['4 bloquea al defensor de 5 cuando 5 ya ha pasado, no antes.', 'Después de bloquear, 4 sale fuera rápido: es la segunda amenaza.', 'El base mira primero al que rueda.'],
     errores: ['4 bloquea pronto y se choca con 5.', '4 se queda en la zona tras bloquear.', 'El base no espera a que los bloqueos se pongan.'],
     ejercicios: ['3x0 bloqueo directo, bloqueo de espalda y apertura.', '3x3 contra defensa en drop.', '5x5 empezar en Cuernos España con tres opciones.'],
@@ -246,7 +301,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'Si ayuda el defensor de la esquina, 5 la saca a 3 para el tiro.',
     respuestasDefensa: ['Defender el poste por delante y ayudar desde atrás.', 'Presionar al pasador del codo para que no vea el pase.', 'Zona que cierra la línea de pase.'],
     contras: ['Contra la defensa por delante, el pase va por encima (lob).', 'Si aprietan a 4, 4 se gira y ataca su defensor.', 'Contra zona, 5 se mueve al hueco entre los dos de abajo.'],
-    variantes: ['Pase de 1 a 5 en el codo y 4 es quien baja.', 'Primero un bloqueo de 2 para que 5 llegue a la zona.'],
+    variantes: ['Pase de 1 a 5 en el codo y 4 es quien baja.', 'Primero un bloqueo de 2 para que 5 llegue a la zona.', 'Contra zona: el del poste alto recibe en el centro de la zona y el de abajo se mete a la espalda de los defensores.'],
     claves: ['Sellar es poner el cuerpo, no los brazos.', '4 se gira de cara al aro antes de pasar.', 'El pase va a la mano que el poste enseña.'],
     errores: ['5 sella demasiado lejos del aro.', '4 pasa sin mirar al defensor.', 'Las esquinas se acercan y traen una ayuda.'],
     ejercicios: ['2x0 pase alto-bajo con sellado.', '2x2 poste alto y poste bajo.', '4x4 Cuernos alto-bajo con ayuda de la esquina.'],

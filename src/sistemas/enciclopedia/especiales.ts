@@ -1,5 +1,7 @@
 // Enciclopedia de jugadas: situaciones especiales (saques, finales, contra zona y contra presión). Formato y reglas en ./formato.ts.
+import type { Paso } from '../tipos';
 import { bloqueo, bote, corte, entrada, pase, paso, type Borrador, type Fuente } from './formato';
+
 
 const F_COACHES: Fuente = { titulo: "Coach's Clipboard (James Gels): saques, finales de partido y ataques contra zona", url: 'https://www.coachesclipboard.net' };
 const F_FASTMODEL: Fuente = { titulo: 'FastModel Sports: blog de jugadas (busca «BLOB», «SLOB», «ATO» o «press break»)', url: 'https://fastmodelsports.com' };
@@ -7,6 +9,27 @@ const F_BREAKTHROUGH: Fuente = { titulo: 'Breakthrough Basketball (breakthroughb
 const F_FIBA_CLINICAS: Fuente = { titulo: 'FIBA Europe Coaching: material de clínicas sobre situaciones especiales' };
 const F_REGLAS: Fuente = { titulo: 'Reglas Oficiales de Baloncesto FIBA: 5 segundos para sacar, 8 segundos para pasar de campo y 24 de posesión' };
 const F_KRAUSE: Fuente = { titulo: 'Jerry Krause, Don Meyer y Jerry Meyer: «Basketball Skills & Drills» (Human Kinetics)' };
+const F_SAQUE_AVANZADO: Fuente = { titulo: 'Reglas Oficiales de Baloncesto FIBA, art. 17 (saque): en los dos últimos minutos, tras un tiempo muerto, el saque de campo trasero puede pasar a la línea de saque del campo de ataque (la NBA tiene una regla parecida)' };
+
+const BOB_PILA: Paso[] = [
+  paso('A la palmada de 1, 2 sale a la esquina derecha y 3 sube arriba como seguridad.', corte('2', [138, 14], [110, 45]), corte('3', [45, 88], [60, 70])),
+  paso('5 se abre a la derecha para sellar a su defensor y 4 corta al aro por la izquierda.', corte('5', [90, 22]), corte('4', [62, 14], [60, 30])),
+  paso('1 pasa a 4, que llega solo al aro.', pase('1', '4')),
+  paso('Tras pasar, 1 entra al campo por el lado derecho para el rebote o el pase de vuelta.', corte('1', [112, 14])),
+];
+
+const PASE_LARGO: Paso[] = [
+  paso('5 acaba de atrapar el pase largo; 2 corre al ala izquierda y 3 corta por detrás de 5 hacia el aro.', corte('2', [28, 72], [32, 100]), corte('3', [90, 28], [104, 70])),
+  paso('5 pasa a 3, que llega en carrera al aro.', pase('5', '3')),
+  paso('1 y 4 llegan para el rebote y la posible continuación.', corte('4', [104, 40]), corte('1', [60, 100])),
+];
+
+const ZONA_1_4: Paso[] = [
+  paso('1 pasa a 4 en el codo izquierdo.', pase('1', '4')),
+  paso('5 baja al aro por el centro y 2 se va a la esquina izquierda.', corte('5', [85, 24]), corte('2', [12, 15])),
+  paso('4 pasa a 5 debajo del aro (pase alto-bajo).', pase('4', '5')),
+  paso('3 corta por la línea de fondo hacia el aro por si 5 no tira.', corte('3', [115, 18])),
+];
 
 const FICHAS: Borrador[] = [
   // ---------- Saques de fondo ----------
@@ -27,14 +50,41 @@ const FICHAS: Borrador[] = [
     espacios: '1 saca a la derecha de la canasta. 5, 4, 3 y 2 en columna por el centro de la zona, de abajo arriba, separados un paso largo. Al abrirse, uno va a la esquina, otro arriba de seguridad y los dos interiores se quedan cerca del aro.',
     inicio: { '1': [100, 0], '2': [75, 52], '3': [75, 42], '4': [75, 32], '5': [75, 22] },
     balon: '1',
-    pasos: [
-      paso('A la palmada de 1, 2 sale a la esquina derecha y 3 sube arriba como seguridad.', corte('2', [138, 14], [110, 45]), corte('3', [45, 88], [60, 70])),
-      paso('5 se abre a la derecha para sellar a su defensor y 4 corta al aro por la izquierda.', corte('5', [90, 22]), corte('4', [62, 14], [60, 30])),
-      paso('1 pasa a 4, que llega solo al aro.', pase('1', '4')),
-      paso('Tras pasar, 1 entra al campo por el lado derecho para el rebote o el pase de vuelta.', corte('1', [112, 14])),
+    pasos: BOB_PILA,
+    lecturasPista: [
+      {
+        nombre: 'Corte al aro',
+        texto: 'Si el defensor de 4 se queda enganchado en la fila, 4 corta al aro y 1 le pasa para la bandeja.',
+        pasos: BOB_PILA,
+      },
+      {
+        nombre: 'Si cierran el aro',
+        texto: 'Si la defensa tapa el corte de 4 y el sello de 5, el pase es para 2 en la esquina derecha, que tira.',
+        pasos: [
+          BOB_PILA[0],
+          BOB_PILA[1],
+          paso('4 y 5 están tapados: 1 pasa a 2 en la esquina derecha para el tiro.', pase('1', '2')),
+          paso('1 entra al campo por la derecha y 4 se gira para el rebote.', corte('1', [112, 14]), corte('4', [66, 26])),
+        ],
+      },
+      {
+        nombre: 'Pase seguro',
+        texto: 'Si todo está cerrado, 1 no se arriesga: pase a 3 arriba antes de los 5 segundos y se empieza el ataque.',
+        pasos: [
+          BOB_PILA[0],
+          BOB_PILA[1],
+          paso('Nadie está libre cerca del aro: 1 pasa a 3, que ha subido arriba como seguridad.', pase('1', '3')),
+          paso('1 entra al campo y 2 sube de la esquina al ala para empezar el ataque.', corte('1', [112, 14]), corte('2', [130, 70])),
+        ],
+      },
     ],
-    primeraLectura: 'Si el defensor de 4 mira el balón o se queda enganchado en la fila, 4 recibe solo junto al aro.',
-    segundaLectura: 'Si cierran el aro, 2 queda solo en la esquina para tirar; si todo está cerrado, pase seguro a 3 arriba.',
+    noUsar: [
+      'Si el rival defiende en zona los saques de fondo: mejor un saque pensado contra zona.',
+      'Si el equipo aún no sabe salir a la vez a la señal: uno a uno, la defensa los sigue sin problema.',
+    ],
+    cierre: 'Lo puede usar cualquier equipo desde infantil: es fácil de recordar y siempre deja un pase seguro arriba.',
+    primeraLectura: '1 mira primero al aro: si el defensor de 4 mira el balón o se queda enganchado en la fila, 4 corta y recibe solo junto al aro para la bandeja.',
+    segundaLectura: 'Si cierran el aro, 1 pasa a 2 en la esquina derecha para el tiro; si 5 ha sellado a un defensor más pequeño, pase picado a 5; si todo está cerrado, pase seguro a 3 arriba.',
     respuestasDefensa: ['Defender por delante de la fila (entre la fila y el balón) para tapar el pase corto.', 'Cambiar todos los bloqueos dentro de la fila.', 'Dejar sin marcar al que saca y meter a ese defensor en la zona.'],
     contras: ['Si defienden por delante, el último de la fila se abre arriba y se ataca desde ahí con un pase de espaldas.', 'Contra el cambio, 5 sella al pequeño y recibe dentro.', 'Si dejan solo al que saca, se busca la esquina: nadie puede ayudar desde la zona.'],
     variantes: ['La fila en un lado de la zona en vez de en el centro.', 'Que el primero de la fila bloquee hacia abajo al segundo antes de salir.', 'Poner al mejor tirador el último para que salga a la esquina.'],
@@ -72,7 +122,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'Si la ayuda de 4 se queda dentro para el bombeado, 4 tira en la esquina; si todo se cierra, pase seguro a 3 arriba.',
     respuestasDefensa: ['El defensor de 5 se coloca por encima de él (del lado de fuera) para que no le bloqueen por la espalda.', 'Cambiar el bloqueo de 1 sobre 5.', 'El defensor del que saca se pone delante de él para tapar el pase alto.'],
     contras: ['Si se coloca por encima, 5 corta directo al aro por delante de él y recibe un pase raso.', 'Contra el cambio, 1 (el bloqueador) se abre hacia el aro con el grande a la espalda.', 'Si tapan al que saca, el pase va raso a la esquina o arriba.'],
-    variantes: ['Bombeado para el exterior que baja, con el pívot bloqueando.', 'Hacer antes el saque en caja normal varias veces y guardar el bombeado para cuando se adelanten.'],
+    variantes: ['Bombeado para el exterior que baja, con el pívot bloqueando.', 'Hacer antes el saque en caja normal varias veces y guardar el bombeado para cuando se adelanten.', 'En el mismo saque, un bloqueo hacia la esquina para un tirador, para que la ayuda no pueda quedarse esperando el bombeado.'],
     claves: ['El pase va al lado del aro, no al aro: el pívot lo atrapa y apoya.', '5 no corta hasta que el bloqueo está puesto.', '4 vacía el lado para que no haya ayuda.'],
     errores: ['Pasar demasiado alto o largo y que se vaya por la línea de fondo.', 'Bloquear en movimiento (falta en ataque).', 'Usarlo con un pívot que no salta o con un pasador sin tacto.'],
     ejercicios: ['2x0 pase bombeado desde el fondo al pívot que corta.', '3x2 bloqueo de espaldas y bombeado con dos defensores.', '5x5 caja: alternar el saque normal y el bombeado.'],
@@ -106,7 +156,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'Si el defensor sale a 2 por encima del bloqueo, 5 se gira y recibe pegado al aro; si ayuda el del centro, 4 queda libre.',
     respuestasDefensa: ['Pasar a individual en el saque.', 'Mandar a un defensor alto a tapar la esquina antes del pase.', 'Hundir el centro de la zona para tapar el giro de 5.'],
     contras: ['Contra individual, el mismo dibujo funciona con 5 bloqueando al defensor de 2.', 'Si tapan la esquina desde arriba, 3 queda solo en el ala contraria con un pase de vuelta.', 'Si hunden el centro, 4 sube y tira desde el tiro libre.'],
-    variantes: ['Hacerlo por el lado izquierdo con el saque al otro lado de la canasta.', 'Que 4 bloquee también al defensor de arriba (doble bloqueo a la zona).'],
+    variantes: ['Hacerlo por el lado izquierdo con el saque al otro lado de la canasta.', 'Que 4 bloquee también al defensor de arriba (doble bloqueo a la zona).', 'Que el tirador amague el tiro y corte por la línea de fondo, por detrás de la zona, si el defensor de abajo sale demasiado.'],
     claves: ['Contra zona se bloquea a un defensor concreto, no a un hueco.', '2 recibe ya preparado para tirar.', 'El que saca entra al campo enseguida para no dejar al equipo con cuatro.'],
     errores: ['Bloquear demasiado pronto y que el defensor lo rodee.', '3 se acerca al balón y deja de abrir el lado débil.', 'Pasar a la esquina si el defensor ya está allí.'],
     ejercicios: ['3x0 bloqueo por dentro, pase a la esquina y tiro.', '4x3 contra los tres defensores de abajo de una 2-3.', '5x5 saques contra zona: punto doble si se anota de tres.'],
@@ -143,7 +193,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'Si cambian, 4 tiene al pequeño y se abre o va al aro; si cierran todo, 5 en la esquina o 2 arriba.',
     respuestasDefensa: ['Cambiar el bloqueo dentro de la columna.', 'Defender por el lado del aro para tapar el corte.', 'Presionar fuerte al de seguridad para que no haya pase atrás.'],
     contras: ['Contra el cambio, el bloqueador se abre hacia el aro (slip) con el pequeño a la espalda.', 'Si tapan el aro, 3 se abre al ala en vez de cortar.', 'Si niegan al de seguridad, 2 corta por la espalda hacia el aro.'],
-    variantes: ['La columna más cerca del aro para un corte más corto.', 'El de seguridad hace un bloqueo para el que corta antes de subir.'],
+    variantes: ['La columna más cerca del aro para un corte más corto.', 'El de seguridad hace un bloqueo para el que corta antes de subir.', 'Bloqueo de abajo arriba: el último de la columna bloquea al de encima y este sale hacia el balón.'],
     claves: ['Salir todos a la señal del que saca.', 'El bloqueo se pone parado y de espaldas al aro.', 'Siempre hay alguien de seguridad arriba.'],
     errores: ['Columna pegada al que saca: no hay sitio para el pase.', 'Cortar antes del bloqueo.', 'El que saca no entra y el equipo juega con cuatro.'],
     ejercicios: ['4x0 columna: salidas a la señal.', '3x3 bloqueo dentro de la columna con defensa que cambia.', '5x5 saque de banda: cinco intentos, contar canastas y pérdidas.'],
@@ -178,7 +228,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'Si el defensor rodea las puertas por fuera, 2 da un paso atrás o el que bloqueó del lado del balón se abre a recibir.',
     respuestasDefensa: ['Cambiar: uno de los defensores de las puertas sale al tirador.', 'Pasar por encima de las puertas antes de que se cierren.', 'Negar el primer pase al ala.'],
     contras: ['Contra el cambio, el interior cuyo defensor salió rueda al aro.', 'Si el defensor se adelanta, 2 corta por la espalda hacia el aro.', 'Si niegan el ala, 3 corta al aro y el saque va directo arriba.'],
-    variantes: ['Hacerlo en estático sin saque, en un ataque normal.', 'Dejar las puertas a la altura del tiro libre para un tiro de media distancia.'],
+    variantes: ['Hacerlo en estático sin saque, en un ataque normal.', 'Dejar las puertas a la altura del tiro libre para un tiro de media distancia.', 'Si el tirador recibe pero no puede tirar, uno de los dos de las puertas le pone enseguida un bloqueo directo.'],
     claves: ['Las puertas se cierran justo cuando pasa el tirador, ni antes ni después.', 'Los bloqueadores se quedan quietos tras cerrarse.', 'El tirador sale con los pies preparados para tirar.'],
     errores: ['Cerrar demasiado pronto y chocar con el tirador.', 'Abrir el hueco tan ancho que pasa también el defensor.', 'Pase lento: el defensor rodea y llega.'],
     ejercicios: ['3x0 puertas de ascensor con tiro.', '3x1 con un defensor que persigue al tirador.', '5x5 situación de final: hay que meter un triple.'],
@@ -213,7 +263,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'Si cambian o hacen dos contra uno a 2, 5 vuelve solo hacia el balón; el pase largo a 3 o el pase a 4 en el centro son las salidas si todo se cierra.',
     respuestasDefensa: ['Cambiar el bloqueo y negar a 2 con el defensor del grande.', 'Dejar sin marcar al que saca y doblar a 2.', 'Defender por delante a todos los que vienen hacia el balón.'],
     contras: ['Contra el cambio, 5 vuelve hacia el balón con el pequeño a la espalda.', 'Si dejan solo al que saca, 2 recibe, devuelve a 1 dentro del campo y 1 sube el balón.', 'Si defienden por delante, el pase largo por encima para 3 o 4.'],
-    variantes: ['Bloqueo doble de 5 y 4 para el manejador.', 'Hacerlo en el campo de ataque para mantener el balón al final.'],
+    variantes: ['Bloqueo doble de 5 y 4 para el manejador.', 'Hacerlo en el campo de ataque para mantener el balón al final.', 'Desde una caja o una pila: los de arriba bloquean hacia abajo y el mejor manejador sale hacia el balón.'],
     claves: ['El que saca cuenta en voz alta los segundos.', 'Todos vienen hacia el balón menos uno, que va lejos para vaciar.', 'Se recibe con dos manos y mirando a canasta.'],
     errores: ['Venir todos a la vez al balón y amontonarse.', 'Recibir de espaldas y dejarse atrapar en la banda.', 'Pase bombeado y lento: el defensor lo roba.'],
     ejercicios: ['4x4 saque de banda con presión y contar los 5 segundos.', '2x2 desmarque hacia el balón con bloqueo.', '5x5 final de partido: ganar mantiene el balón; perder un saque cuesta punto.'],
@@ -250,7 +300,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'Si cambian el bloqueo hacia fuera, 5 se va al aro con el pequeño; si el defensor de 3 se adelanta, 3 corta hacia el aro.',
     respuestasDefensa: ['Cambiar el bloqueo hacia fuera.', 'No volcarse al lado del balón y quedarse con 3.', 'Negar el primer pase tras el zipper.'],
     contras: ['Contra el cambio, 5 rueda al aro y recibe de 2.', 'Si no se vuelcan, 2 ataca su lado con 4 (bloqueo directo).', 'Si niegan el primer pase, 2 corta por la espalda y 4 le bloquea.'],
-    variantes: ['El bloqueo hacia fuera lo pone 4 para 2 si el balón entra por la derecha.', 'Zipper simple: solo el primer pase y tiro.'],
+    variantes: ['El bloqueo hacia fuera lo pone 4 para 2 si el balón entra por la derecha.', 'Zipper simple: solo el primer pase y tiro.', 'Zipper seguido de bloqueo directo: el interior del lado del balón sube a bloquear al que ha recibido.'],
     claves: ['El zipper se corre rápido y rozando el hombro del interior.', 'El pase cruzado va con dos manos por encima de la cabeza.', 'El tirador espera a que el bloqueo esté puesto.'],
     errores: ['El pase cruzado sale bombeado y el defensor recupera.', '5 se mueve al bloquear.', '1 se queda en medio del pase cruzado.'],
     ejercicios: ['3x0 zipper y pase de entrada.', '4x0 zipper, bloqueo hacia fuera y pase cruzado.', '5x5 tras tiempo muerto: el entrenador canta la jugada y se juega a un ataque.'],
@@ -286,7 +336,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'Si el defensor se queda atrás, 3 sube y recibe la entrega para tirar o atacar; el corte de 1 al principio también puede quedar libre.',
     respuestasDefensa: ['No anticiparse: quedarse entre 3 y el aro.', 'Ayuda del defensor de 4 desde la esquina.', 'Cambiar el bloqueo de espaldas de 5 sobre 1.'],
     contras: ['Si no se anticipan, se hace la entrega en mano normal con 3.', 'Si ayuda el defensor de 4, pase a 4 en la esquina para tirar.', 'Contra el cambio en el bloqueo de espaldas, 1 sella al grande en el poste bajo.'],
-    variantes: ['Chin con bloqueo directo: 5 bloquea a 2 tras recibir en lugar de ir a la entrega.', 'Hacer primero la entrega normal en el partido y guardar la puerta atrás para el tiempo muerto.'],
+    variantes: ['Chin con bloqueo directo: 5 bloquea a 2 tras recibir en lugar de ir a la entrega.', 'Hacer primero la entrega normal en el partido y guardar la puerta atrás para el tiempo muerto.', 'Chin clásico: el corte del base por el bloqueo de espaldas es la opción principal (bombeado o pase al poste bajo).'],
     claves: ['3 vende la entrega: dos pasos hacia el balón antes de cortar.', '5 bota con decisión hacia 3 para que la defensa se lo crea.', '4 no se mueve de la esquina hasta el pase.'],
     errores: ['3 corta antes de que 5 bote hacia él.', 'Pase picado lento que el defensor recupera.', '1 se queda en el poste bajo y tapa el corte de 3.'],
     ejercicios: ['3x0 bote hacia el ala, amago de entrega y puerta atrás.', '2x1 la entrega contra un defensor que se anticipa.', '5x5 tras tiempo muerto: el defensor de 3 decide si se anticipa o no.'],
@@ -312,21 +362,47 @@ const FICHAS: Borrador[] = [
     espacios: 'Solo se ve el campo de ataque. 5 (el más alto) acaba de atrapar el pase largo arriba de la zona. 2 y 3 llegan corriendo por las bandas, 4 y 1 por detrás para el rebote.',
     inicio: { '1': [60, 136], '2': [40, 122], '3': [110, 122], '4': [90, 132], '5': [75, 85] },
     balon: '5',
-    pasos: [
-      paso('5 acaba de atrapar el pase largo; 2 corre al ala izquierda y 3 corta por detrás de 5 hacia el aro.', corte('2', [28, 72], [32, 100]), corte('3', [90, 28], [104, 70])),
-      paso('5 pasa a 3, que llega en carrera al aro.', pase('5', '3')),
-      paso('1 y 4 llegan para el rebote y la posible continuación.', corte('4', [104, 40]), corte('1', [60, 100])),
+    pasos: PASE_LARGO,
+    lecturasPista: [
+      {
+        nombre: 'Bandeja de 3',
+        texto: 'Si la defensa salta a por el pase largo y deja el aro, 3 corta por detrás de 5 y recibe en carrera.',
+        pasos: PASE_LARGO,
+      },
+      {
+        nombre: 'Si cierran el aro',
+        texto: 'Si un defensor se queda atrás tapando el corte de 3, 5 pasa a 2 en el ala izquierda para el triple.',
+        pasos: [
+          PASE_LARGO[0],
+          paso('3 está tapado bajo el aro: 5 pasa a 2 en el ala izquierda para el triple.', pase('5', '2')),
+          paso('Mientras 2 tira, 4 y 1 llegan al rebote.', corte('4', [100, 40]), corte('1', [60, 100])),
+        ],
+      },
+      {
+        nombre: 'Tiro de 5',
+        texto: 'Si nadie sale a 5 al recibir, no hay tiempo para más pases: un bote hacia delante y tira de cara.',
+        pasos: [
+          PASE_LARGO[0],
+          paso('Nadie le sale: 5 da un bote hacia el aro y tira de cara.', bote('5', [76, 72])),
+          paso('4 y 1 llegan al rebote por si falla.', corte('4', [100, 40]), corte('1', [60, 100])),
+        ],
+      },
     ],
+    noUsar: [
+      'Si te queda un tiempo muerto en los dos últimos minutos: pídelo y saca desde el campo de ataque.',
+      'Si nadie del equipo puede lanzar con seguridad un pase de casi toda la pista.',
+    ],
+    cierre: 'Lo puede usar cualquier equipo con un pasador de brazo fuerte y un jugador alto que vaya a por el balón arriba.',
     primeraLectura: 'Si la defensa salta a por el pase largo y deja el aro, 3 recibe en carrera para la bandeja.',
     segundaLectura: 'Si cierran el aro, 5 pasa a 2 en el ala para el triple o tira él mismo de cara.',
     respuestasDefensa: ['Poner a un defensor alto delante de 5 y otro detrás.', 'No defender al que saca y usar ese jugador atrás.', 'Retroceder todos y dejar solo el tiro largo.'],
     contras: ['Con dos defensores encima, 5 desvía el balón hacia 2 o 3 sin atraparlo.', 'Si no defienden al que saca, el pase puede ir más corto, al medio campo.', 'Si retroceden todos, un pase más corto y bote rápido hacia el tiro.'],
-    variantes: ['Que el que saca corra la línea de fondo antes de pasar (tras canasta encajada está permitido).', 'Pase largo a la esquina en vez de al tiro libre.'],
+    variantes: ['Que el que saca corra la línea de fondo antes de pasar (tras canasta encajada está permitido).', 'Pase largo a la esquina en vez de al tiro libre.', 'Con un tiempo muerto en los dos últimos minutos, pedirlo para sacar desde el campo de ataque (FIBA y NBA lo permiten) y jugar otra jugada.'],
     claves: ['El que saca practica el pase largo, de béisbol, con una mano.', '5 va a por el balón en el punto más alto.', 'Los tiradores corren por fuera, no por el centro.'],
     errores: ['Pasar al aro y que la defensa la capture fácil.', '5 espera el balón en vez de saltar a por él.', 'Nadie va al rebote si el tiro falla.'],
     ejercicios: ['2x0 pase de béisbol desde el fondo hasta el tiro libre contrario.', '3x2 pase largo y desvío a los tiradores.', '5x5 final: 3 segundos en el reloj y saque en el propio fondo.'],
     famosa: 'Es la idea del famoso pase de Grant Hill a Christian Laettner (Duke contra Kentucky, 1992), un final muy conocido de la NCAA.',
-    fuentes: [F_BREAKTHROUGH, F_REGLAS],
+    fuentes: [F_BREAKTHROUGH, F_REGLAS, F_SAQUE_AVANZADO],
   },
   {
     id: 'final-triple-escalonado',
@@ -355,7 +431,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'Si el defensor de 2 se anticipa y pasa por arriba, 2 corta hacia el aro; si cambian, 5 queda abierto para el triple o 4 dentro.',
     respuestasDefensa: ['Cambiar todos los bloqueos.', 'Dejar a otro defensor esperando en el ala.', 'Hacer falta antes del tiro (en FIBA, con cuidado de no dar tiros).'],
     contras: ['Contra el cambio, 2 sigue hasta la esquina y 5 se abre arriba.', 'Si alguien espera en el ala, 2 se abre a la esquina y el que bloqueó va al aro.', 'Si van a hacer falta, el pase llega antes y el tirador tira en la recepción.'],
-    variantes: ['Bloqueos escalonados en el otro lado.', 'Después del escalonado, bloqueo directo de 5 para el tirador si no recibe.'],
+    variantes: ['Bloqueos escalonados en el otro lado.', 'Después del escalonado, bloqueo directo de 5 para el tirador si no recibe.', 'El tirador sale desde la esquina en vez del poste bajo, para recibir de frente arriba.'],
     claves: ['El tirador lleva al defensor hacia el aro antes de salir.', 'Los bloqueos están separados unos dos metros.', 'El pase llega a la mano de tiro.'],
     errores: ['Bloqueos demasiado juntos que se tapan.', 'Tirador que sale despacio.', 'Nadie al rebote.'],
     ejercicios: ['3x0 escalonado y tiro.', '3x1 el defensor persigue al tirador.', '5x5 final: 6 segundos, perdiendo de tres.'],
@@ -390,7 +466,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'Si el defensor de 5 sale a frenar a 1, 5 rueda solo; si ayuda una esquina, pase a esa esquina.',
     respuestasDefensa: ['Cambiar el bloqueo para no dar ventaja.', 'Doblar a 1 en cuanto llega el bloqueo.', 'Hundir a los defensores de las esquinas en la zona.'],
     contras: ['Contra el cambio, 1 ataca al grande en uno contra uno.', 'Contra el dos contra uno, pase rápido a 5 que ataca cuatro contra tres.', 'Si hunden las esquinas, el pase a la esquina para el triple.'],
-    variantes: ['Bloqueo tardío con el 4 para que el que rueda se abra a tirar.', 'Aislamiento puro sin bloqueo si el defensor de 1 es claramente peor.'],
+    variantes: ['Bloqueo tardío con el 4 para que el que rueda se abra a tirar.', 'Aislamiento puro sin bloqueo si el defensor de 1 es claramente peor.', 'Bloqueo de un exterior para forzar un cambio y que a la estrella le toque el defensor más flojo.'],
     claves: ['Saber cuántos segundos quedan: el que bota los cuenta.', 'Atacar con tiempo para un rebote (unos tres segundos al tirar).', 'Las esquinas quietas y abiertas.'],
     errores: ['Empezar demasiado tarde y tirar sobre la bocina con mala selección.', 'Bloquear demasiado pronto y dar tiempo a doblar.', 'Las esquinas se acercan a mirar.'],
     ejercicios: ['2x2 bloqueo tardío con reloj de 8 segundos.', '1x1 aislamiento desde arriba con 6 segundos.', '5x5 final: empate, 20 segundos, posesión entera.'],
@@ -427,7 +503,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'Si sale un defensor alto a la esquina, 5 se gira y recibe; si la zona se mueve a ese lado, 2 queda libre en el lado contrario.',
     respuestasDefensa: ['Seguir los cortes en individual hasta el final (no pasarlos).', 'Que el defensor bajo de la zona no salga a la esquina y lo haga uno alto.', 'Cambiar a zona pura tras el corte.'],
     contras: ['Si siguen los cortes, se juega como contra individual: puerta atrás y bloqueo directo.', 'Si sale uno alto, el balón entra al poste alto o a 4 en el centro.', 'Contra zona pura, pases de salto de lado a lado.'],
-    variantes: ['Dos cortes seguidos de lado a lado para cansar los cambios.', 'Bloqueo directo arriba después de la inversión.'],
+    variantes: ['Dos cortes seguidos de lado a lado para cansar los cambios.', 'Bloqueo directo arriba después de la inversión.', 'Botar hacia un defensor para sacarlo de su sitio y pasar al atacante que ese defensor deja.'],
     claves: ['Los cortes son reales, hasta el final, no paseos.', 'Bloquear al defensor de la zona que tiene que salir.', 'Invertir rápido: la zona tarda en cambiar de marca.'],
     errores: ['Cortar y quedarse parados todos a la vez.', 'Esperar a que la zona se coloque antes de pasar.', 'Bloquear sin mirar a quién.'],
     ejercicios: ['5x0 cortes de lado a lado e inversión.', '4x4 contra zona match-up con un corte obligatorio.', '5x5 contra match-up: punto extra por tiro tras bloqueo a la zona.'],
@@ -451,17 +527,44 @@ const FICHAS: Borrador[] = [
     espacios: '1 arriba en el centro; 2 y 3 en las alas, altas; 4 y 5 en los codos. Debajo de la zona no hay nadie al empezar: el hueco se llena con el corte del otro interior.',
     inicio: { '1': [75, 105], '2': [22, 78], '3': [128, 78], '4': [55, 60], '5': [95, 60] },
     balon: '1',
-    pasos: [
-      paso('1 pasa a 4 en el codo izquierdo.', pase('1', '4')),
-      paso('5 baja al aro por el centro y 2 se va a la esquina izquierda.', corte('5', [85, 24]), corte('2', [12, 15])),
-      paso('4 pasa a 5 debajo del aro (pase alto-bajo).', pase('4', '5')),
-      paso('3 corta por la línea de fondo hacia el aro por si 5 no tira.', corte('3', [115, 18])),
+    pasos: ZONA_1_4,
+    lecturasPista: [
+      {
+        nombre: 'Alto-bajo',
+        texto: 'Si el central de la zona sale a 4 en el codo, 5 baja por su espalda y recibe el pase alto-bajo junto al aro.',
+        pasos: ZONA_1_4,
+      },
+      {
+        nombre: 'Si el central se queda',
+        texto: 'Si el central se queda con 5, 4 se gira y pasa a 2, que ha bajado a la esquina izquierda: la zona no llega.',
+        pasos: [
+          ZONA_1_4[0],
+          ZONA_1_4[1],
+          paso('El central se queda con 5: 4 se gira de cara y pasa a 2 en la esquina izquierda para el tiro.', pase('4', '2')),
+          paso('4 va al rebote y 1 se coloca arriba a la izquierda por si 2 la devuelve.', corte('4', [60, 30]), corte('1', [62, 92])),
+        ],
+      },
+      {
+        nombre: 'Si baja uno de arriba',
+        texto: 'Si uno de los dos defensores de arriba baja a tapar el codo, 1 se queda solo arriba y 4 se la devuelve para el triple.',
+        pasos: [
+          ZONA_1_4[0],
+          paso('Un defensor de arriba baja a tapar a 4: 1 se desplaza al hueco que deja y 5 baja al aro.', corte('1', [68, 98]), corte('5', [85, 24])),
+          paso('4 devuelve el balón a 1, solo arriba, que tira de tres.', pase('4', '1')),
+          paso('4 y 3 van al rebote.', corte('4', [60, 28]), corte('3', [115, 18])),
+        ],
+      },
     ],
-    primeraLectura: 'Si el defensor del centro de la zona sale a 4, 5 queda solo detrás para el pase alto-bajo.',
-    segundaLectura: 'Si el del centro se queda con 5, 4 tira desde el codo o pasa a 2 en la esquina, que la zona no cubre.',
+    noUsar: [
+      'Si tus interiores no saben recibir en el codo de cara a canasta ni pasar desde ahí.',
+      'Contra una 1-3-1 o una match-up, que ya tienen a alguien en la línea de tiro libre: busca otro ataque.',
+    ],
+    cierre: 'Lo puede usar un equipo con un interior que pase bien desde el codo y tiradores en las alas.',
+    primeraLectura: '4 recibe en el codo y mira al central de la zona: si sale a por él, 5 queda solo a su espalda y 4 le da el pase alto-bajo junto al aro.',
+    segundaLectura: 'Si el central se queda con 5, 4 tira desde el codo o pasa a 2 en la esquina, que la zona no cubre; si baja uno de los de arriba a tapar a 4, el pase es atrás a 1 para el triple.',
     respuestasDefensa: ['Que un defensor alto baje a tapar el codo.', 'Cerrar la línea de fondo con el defensor del lado de 2.', 'Pasar a zona 1-3-1 para tapar el codo.'],
     contras: ['Si baja uno alto al codo, 1 queda solo arriba para el tiro.', 'Si la esquina se cierra, el ala del otro lado queda sola con pase cruzado.', 'Contra 1-3-1, ir al ataque de esa zona (esquinas y fondo).'],
-    variantes: ['La misma lectura con el balón entrando al codo derecho.', 'El interior del codo puede atacar botando si el defensor no sale.'],
+    variantes: ['La misma lectura con el balón entrando al codo derecho.', 'El interior del codo puede atacar botando si el defensor no sale.', 'Pase del codo al ala contraria (pase cruzado) para que la zona tenga que correr de lado a lado.'],
     claves: ['El interior recibe en el codo de cara a canasta.', 'El corte al aro va por detrás del defensor del centro.', 'Las alas altas para estirar a los defensores de arriba.'],
     errores: ['El interior recibe de espaldas y no ve el pase.', 'Bajar los dos interiores a la vez.', 'Ninguna amenaza de tiro desde el codo.'],
     ejercicios: ['2x0 pase alto-bajo desde el codo.', '3x2 codo, corte al aro y esquina contra dos defensores.', '5x5 contra zona 2-3: el balón tiene que tocar el codo antes de tirar.'],
@@ -496,7 +599,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'Si sale a la esquina, el poste bajo queda vacío y 4 recibe para tirar; si el central de la zona baja, 1 o 2 tiran arriba.',
     respuestasDefensa: ['Que el ala de la zona baje a la esquina en vez del de abajo.', 'Que el defensor de abajo se quede siempre en el lado del balón.', 'Pasar a zona 2-3 tras el pase al ala.'],
     contras: ['Si baja el ala de la zona, 3 queda solo en el ala con pase de vuelta.', 'Si el de abajo se adelanta, 5 vuelve a correr al otro lado con un pase de salto.', 'Contra 2-3, ir a los codos (1-4 alto).'],
-    variantes: ['Dos corredores de fondo, uno en cada esquina.', 'Que el corredor sea un tirador y el poste bajo lo ocupe el 5.'],
+    variantes: ['Dos corredores de fondo, uno en cada esquina.', 'Que el corredor sea un tirador y el poste bajo lo ocupe el 5.', 'Que el interior bloquee al defensor de abajo para que el corredor llegue solo a la esquina.'],
     claves: ['El corredor sigue al balón: siempre llega a la esquina del lado del pase.', 'Pasar por debajo del aro, pegado a la línea de fondo.', 'El interior entra al poste bajo cuando el defensor sale, no antes.'],
     errores: ['Correr antes del pase y llegar a la esquina sin balón.', 'El interior ya está en el poste bajo y lo tapa el defensor.', 'Las alas demasiado bajas: la zona las cubre fácil.'],
     ejercicios: ['3x0 corredor de fondo: pase al ala, corrida y tiro.', '4x3 contra los tres de abajo de una 1-3-1.', '5x5 contra 1-3-1: la esquina debe recibir antes de tirar.'],
@@ -533,7 +636,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'Si tapan a 1, el saque va a 3 en la esquina; si tapan el centro, 1 pasa de vuelta a 4 y se invierte.',
     respuestasDefensa: ['Hacer dos contra uno a 1 en cuanto recibe.', 'Poner un defensor delante de 5 en el centro.', 'Defender al que saca para tapar el pase.'],
     contras: ['Contra el dos contra uno, pase a 4 detrás o a 5 en el centro: siempre queda uno libre.', 'Si tapan el centro, 2 baja a recibir y 5 se va largo.', 'Si defienden al que saca, 4 corre la línea de fondo (tras canasta encajada) o pasa por encima.'],
-    variantes: ['Que los de fuera vengan cortos y los de dentro vayan largos.', 'Poner al mejor manejador en la esquina del saque.'],
+    variantes: ['Que los de fuera vengan cortos y los de dentro vayan largos.', 'Poner al mejor manejador en la esquina del saque.', 'Contra presión en zona (2-2-1 o 1-2-1-1), colocar a los receptores en los huecos de la zona, con uno en el centro detrás de la primera línea.'],
     claves: ['Recibir y mirar hacia delante antes de botar.', 'Siempre un jugador detrás del balón de seguridad.', 'Evitar las esquinas y las bandas cerca del medio campo (son trampas).'],
     errores: ['Botar enseguida hacia la trampa.', 'Que todos vengan al balón y no haya nadie largo.', 'Pases bombeados y lentos.'],
     ejercicios: ['5x0 salida 1-4 con los cinco recorridos.', '5x5 contra presión 2-2-1 o 1-2-1-1.', '4x4 media pista: recibir, pivotar y pasar al centro.'],
@@ -569,7 +672,7 @@ const FICHAS: Borrador[] = [
     segundaLectura: 'Si cambian los bloqueos, los bloqueadores (3 y 5) quedan libres al girarse hacia el balón.',
     respuestasDefensa: ['Cambiar los bloqueos.', 'Dos contra uno al primer receptor en la esquina.', 'Defender al que saca con un jugador alto.'],
     contras: ['Contra el cambio, el bloqueador viene hacia el balón y recibe.', 'Contra el dos contra uno, 4 entra detrás para el pase de vuelta y se invierte al otro lado.', 'Si defienden al que saca, el pase va al centro a 5 por encima.'],
-    variantes: ['Bloqueos cruzados en vez de hacia abajo.', 'Que uno de arriba se vaya directamente largo como amenaza de pase largo.'],
+    variantes: ['Bloqueos cruzados en vez de hacia abajo.', 'Que uno de arriba se vaya directamente largo como amenaza de pase largo.', 'Que el que saca reciba de vuelta tras un primer pase corto y suba él el balón si es el mejor manejador.'],
     claves: ['Bloquear parado, ganando el sitio al defensor.', 'Salir a la esquina en curva, con las manos pidiendo el balón.', 'El que saca no tiene prisa: cuenta los 5 segundos.'],
     errores: ['Salir antes de que llegue el bloqueo.', 'Recibir y botar hacia la esquina (trampa).', 'Que los bloqueadores se queden quietos tras bloquear.'],
     ejercicios: ['5x0 caja: bloqueos y salidas.', '4x4 saque contra individual presionante en media pista.', '5x5 contra presión individual a toda pista: cruzar en menos de 8 segundos.'],

@@ -143,6 +143,15 @@ async function probar(tam) {
     // Espera al final de la jugada (6 pasos a 2×) y deja el botón listo para verla otra vez.
     await p.getByRole('button', { name: 'Ver la jugada entera' }).waitFor({ timeout: 10000 });
     comprobar((await numero()) === '6', `al acabar debería estar en el paso 6 (${await numero()})`);
+    // Otra lectura con botón propio: la pizarra cambia a sus pasos y se puede jugar igual.
+    await p.getByRole('tab', { name: 'Si cambian' }).click();
+    comprobar((await p.getByRole('tab', { name: 'Si cambian' }).getAttribute('aria-selected')) === 'true', 'la lectura «Si cambian» no queda elegida');
+    comprobar((await numero()) === '1', 'al cambiar de lectura no vuelve al paso 1');
+    await boton('Siguiente');
+    await p.waitForTimeout(1200);
+    comprobar((await numero()) === '2', 'la otra lectura no avanza');
+    await foto('4b-otra-lectura');
+    await p.getByRole('tab', { name: 'Twist contra el ICE' }).click();
   });
 
   await flujo('pegar un vídeo', async () => {
