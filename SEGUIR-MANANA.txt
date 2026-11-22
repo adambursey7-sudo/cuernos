@@ -1,0 +1,34 @@
+SEGUIR MANANA - lane 5 (Horns app) + lane 4 (Horns GPU)   22/11/2026
+
+BRANCHES
+- Lane 5: C:\dev\carriles\5-horns-app, branch loop/biblioteca-sistemas, head 4cead3b (includes ale-b5's loop/revision-biblioteca-2).
+- Lane 4: C:\dev\carriles\4-horns-gpu, branch loop/jugada-vision-fds, head f9d3e70.
+- Nothing pushed, nothing merged to main.
+
+DONE
+- Library: 97 encyclopedia entries in src/sistemas/enciclopedia (horns, setsNba, continuidades, europa, especiales, defensas, mas)
+  + 42 older plays. All animations pass validar.ts (old plays and lecturasPista included).
+- Each entry has >=3 variants / defence answers / counters, sources, English name and revisar:true.
+- 11 entries have animated extra reads (lecturasPista).
+- Filters by school and situation. 124 curated YouTube videos plus the 19 in mas.ts (each mas.ts entry carries 1-2), all checked with oEmbed.
+- The coach can paste a YouTube/Vimeo clip with start/end. Pasted clips travel in the backup copy (Ajustes).
+- Lane 4: aprender_internet.py (yt-dlp -> FUENTES.txt -> the usual label/fine-tune chain) and aprender-de-internet.bat.
+- Checks green: tsc, vitest 557/557, build, e2e-biblioteca (390 + 1280), e2e-flujos.
+
+NEXT, IN ORDER
+1. Round 3: an independent review of the deepened variants (~15 less canonical ones listed in the round-2 report).
+2. Widen coverage only where sources are solid (Weave, Hawk, Loop, Twirl were skipped for lack of sources).
+3. Keep doing rounds until one finds nothing; report to ale-3b at each big stretch.
+
+OPEN DECISIONS FOR ADAM
+- Which ICE counter to teach: flip the screen to the baseline, or the screener pops.
+- bloquear-al-bloqueador: the claim that the FIBA coaches manual includes it is unverified.
+- Euro continuity: its sources are US coaches describing the European style.
+- Carolina break: the animation is simplified.
+- Veer is filed as escuela "europa".
+- The "cuándo no usarla" (noUsar) / "cierre" texts on the 11 plays with extra reads are judgement, not sourced.
+- From round 1: Thumbs/Snap naming, Motion Weak, amoeba shape, princeton-point naming,
+  final-triple-escalonado spacing, princeton-chin details.
+
+HALF-DONE
+- Nothing. Working trees clean, no servers or GPU notice from these lanes.
