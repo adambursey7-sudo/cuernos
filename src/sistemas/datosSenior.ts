@@ -55,7 +55,7 @@ export const SISTEMAS_SENIOR: Sistema[] = [
     nivelMinimo: 'senior',
     borrador: true,
     idea: 'Jugada de balón parado desde la banda: un bloqueo de pantalla de salida y un bloqueo ciego para dejar un tiro cómodo. Siempre con una segunda opción.',
-    inicio: { '1': [8, 80], '2': [30, 80], '3': [75, 70], '4': [100, 50], '5': [75, 40] },
+    inicio: { '1': [8, 80], '2': [30, 80], '3': [75, 70], '4': [100, 40], '5': [75, 40] },
     balon: '1',
     pasos: [
       { texto: '1 saca de banda; 4 sube a poner el bloqueo.', movimientos: [{ tipo: 'bloqueo', jugador: '4', a: [60, 75] }] },
@@ -79,7 +79,7 @@ export const SISTEMAS_SENIOR: Sistema[] = [
     balon: '1',
     pasos: [
       { texto: '1 espera la señal de tiempo; 5 sube a poner el bloqueo directo.', movimientos: [{ tipo: 'bloqueo', jugador: '5', a: [90, 90] }] },
-      { texto: '1 ataca el bloqueo y 2 sube de fuera como segunda opción.', movimientos: [{ tipo: 'bote', jugador: '1', a: [110, 80] }, { tipo: 'corte', jugador: '2', a: [30, 90] }] },
+      { texto: '1 ataca el bloqueo y 2 sube de fuera como segunda opción.', movimientos: [{ tipo: 'bote', jugador: '1', a: [110, 80], por: [86, 102] }, { tipo: 'corte', jugador: '2', a: [30, 90] }] },
       { texto: 'Si no se abre, 1 pasa a 3 en la esquina o a 2 arriba para tirar.', movimientos: [] },
     ],
     lecturas: { senior: 'Priorizar el tiro del mejor lanzador; la segunda opción siempre a un jugador que tire con tiempo.' },
@@ -116,6 +116,7 @@ export const SISTEMAS_SENIOR: Sistema[] = [
     borrador: true,
     idea: 'Dos defensores arriba y tres cerca del aro. Protege la zona y obliga a tirar de fuera. Se mueve con el balón como un bloque.',
     inicio: { '1': [55, 90], '2': [95, 90], '3': [35, 45], '4': [75, 35], '5': [115, 45] },
+    sinBalon: true,
     balon: '1',
     pasos: [
       { texto: '1 y 2 cierran arriba; 3, 4 y 5 cierran la zona.', movimientos: [] },
@@ -136,6 +137,7 @@ export const SISTEMAS_SENIOR: Sistema[] = [
     borrador: true,
     idea: 'Un defensor presiona arriba, tres cierran el centro y uno guarda el aro. Fuerza pérdidas, pero deja las esquinas abiertas si no se ayuda a tiempo.',
     inicio: { '1': [75, 95], '2': [35, 62], '3': [75, 60], '4': [115, 62], '5': [75, 30] },
+    sinBalon: true,
     balon: '1',
     pasos: [
       { texto: '1 molesta arriba; 2, 3 y 4 forman la línea de en medio.', movimientos: [] },

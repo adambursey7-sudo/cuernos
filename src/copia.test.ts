@@ -114,3 +114,21 @@ describe('nada sensible sale en una copia', () => {
     expect(armarCopia([], PALETAS[0], diario, undefined, undefined, undefined, true)).not.toContain('CANARIO-ROTURA-LIGAMENTO');
   });
 });
+
+describe('copia con los vídeos pegados', () => {
+  it('los enlaces vuelven al cargar y lo que no es un vídeo se queda fuera', async () => {
+    const { juntarVideos } = await import('./sistemas/videos');
+    const videos = { 'horns-flare': [{ url: 'https://www.youtube.com/watch?v=AAAAAAAAAAA', titulo: 'Final ACB', inicio: 83, fin: 101 }] };
+    const leida = leerCopia(armarCopia([], PALETAS[1], undefined, undefined, undefined, undefined, false, undefined, undefined, { videos }));
+    expect(leida.videos).toEqual(videos);
+    const rara = JSON.parse(armarCopia([], PALETAS[1], undefined, undefined, undefined, undefined, false, undefined, undefined, { videos }));
+    rara.videos = { x: [{ url: 'https://malo.example/v', titulo: 'no' }, { url: 'https://vimeo.com/123456789', titulo: 't'.repeat(500), inicio: -3 }, { url: 'https://vimeo.com/123456789', titulo: 'bien' }], y: 'nada' };
+    expect(leerCopia(JSON.stringify(rara)).videos).toEqual({ x: [{ url: 'https://vimeo.com/123456789', titulo: 'bien' }] });
+    // Cargar dos veces la misma copia no repite el vídeo.
+    expect(juntarVideos(videos, videos)).toEqual(videos);
+    expect(juntarVideos(videos, { 'horns-flare': [{ url: videos['horns-flare'][0].url, titulo: 'otro trozo', inicio: 10 }] })['horns-flare']).toHaveLength(2);
+  });
+  it('una copia vieja sin vídeos se sigue cargando', () => {
+    expect(leerCopia(armarCopia([], PALETAS[1])).videos).toBeUndefined();
+  });
+});

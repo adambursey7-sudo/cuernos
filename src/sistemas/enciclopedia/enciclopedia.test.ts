@@ -13,6 +13,12 @@ describe('enciclopedia: cada ficha se puede jugar', () => {
   it('posiciones dentro de la pista, balón siempre en manos de alguien o en el aire, nadie encima de otro', () => {
     for (const s of ENCICLOPEDIA) expect(problemasDeAnimacion(s), s.id).toEqual([]);
   });
+  it('también las jugadas de antes de la enciclopedia y cada lectura con botón propio (Princeton…)', () => {
+    for (const s of todosLosSistemas()) {
+      expect(problemasDeAnimacion(s), s.id).toEqual([]);
+      for (const l of s.lecturasPista ?? []) expect(problemasDeAnimacion({ ...s, pasos: l.pasos }), `${s.id} / ${l.nombre}`).toEqual([]);
+    }
+  });
   it('cada ficha tiene al menos tres pasos y todos mueven algo', () => {
     for (const s of ENCICLOPEDIA) {
       expect(s.pasos.length, s.id).toBeGreaterThanOrEqual(3);

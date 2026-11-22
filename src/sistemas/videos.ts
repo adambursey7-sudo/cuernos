@@ -116,6 +116,43 @@ export function videosMios(id: string): Clip[] {
   return Array.isArray(l) ? l.filter(valido) : [];
 }
 
+/** Todos los vídeos que el entrenador ha pegado, por jugada (para la copia de seguridad). */
+export function todosMisVideos(): Guardados {
+  return limpiarVideos(leerTodos());
+}
+
+/** Lo que llega en una copia: solo trozos válidos, títulos cortos y un tope por jugada para que un archivo raro no llene el móvil. */
+export function limpiarVideos(x: unknown): Guardados {
+  const fuera: Guardados = {};
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return fuera;
+  for (const [id, lista] of Object.entries(x as Record<string, unknown>).slice(0, 2000)) {
+    if (id.length > 200 || !Array.isArray(lista)) continue;
+    const buenos = lista.filter(valido).slice(0, 50).map((c) => ({
+      url: c.url, titulo: c.titulo.slice(0, 200) || 'Mi vídeo',
+      ...(typeof c.canal === 'string' ? { canal: c.canal.slice(0, 200) } : {}),
+      ...(c.inicio !== undefined ? { inicio: c.inicio } : {}), ...(c.fin !== undefined ? { fin: c.fin } : {}),
+    }));
+    if (buenos.length) fuera[id] = buenos;
+  }
+  return fuera;
+}
+
+/** Junta los vídeos de una copia con los que ya hay: no repite el mismo trozo (mismo enlace y mismo inicio). */
+export function juntarVideos(actual: Guardados, copia: Guardados): Guardados {
+  const todo: Guardados = { ...actual };
+  const clave = (c: Clip) => `${c.url}|${c.inicio ?? 0}`;
+  for (const [id, lista] of Object.entries(copia)) {
+    const ya = new Set((todo[id] ?? []).map(clave));
+    todo[id] = [...(todo[id] ?? []), ...lista.filter((c) => !ya.has(clave(c)))];
+  }
+  return todo;
+}
+
+/** Guarda de golpe todos los vídeos propios (al cargar una copia). Lanza si el móvil no deja guardar. */
+export function guardarTodosMisVideos(todos: Guardados) {
+  localStorage.setItem(CLAVE, JSON.stringify(todos));
+}
+
 /** Guarda la lista de vídeos propios de una jugada. Lanza si el móvil no deja guardar. */
 export function guardarVideos(id: string, lista: Clip[]) {
   const todos = leerTodos();

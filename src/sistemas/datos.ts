@@ -126,8 +126,8 @@ export const SISTEMAS: Sistema[] = [
       {
         texto: '4 pone el bloqueo de fondo flex; 5 corta por la zona pegado al bloqueo. 1 baja hacia el lado del balón.',
         movimientos: [
-          { tipo: 'bloqueo', jugador: '4', a: [56, 24] },
-          { tipo: 'corte', jugador: '5', a: [36, 20], por: [66, 34] },
+          { tipo: 'bloqueo', jugador: '4', a: [56, 22] },
+          { tipo: 'corte', jugador: '5', a: [36, 20], por: [62, 38] },
           { tipo: 'corte', jugador: '1', a: [56, 52] },
         ],
       },

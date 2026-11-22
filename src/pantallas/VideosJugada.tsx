@@ -94,7 +94,7 @@ export function VideosJugada({ id, nombre, deLaBiblioteca = [] }: { id: string; 
             <button className="chip on" onClick={anadir}>Guardar vídeo</button>
             <button className="chip" onClick={() => { setForm(false); setError(''); }}>Cancelar</button>
           </div>
-          <p className="meta">El enlace se guarda solo en este móvil. Vimeo empieza en el segundo elegido, pero no se para solo al final.</p>
+          <p className="meta">El enlace se guarda en este móvil y viaja en la copia de seguridad de Ajustes. Vimeo empieza en el segundo elegido, pero no se para solo al final.</p>
         </div>
       ) : (
         <button className="secundario ancho" onClick={() => setForm(true)}>+ Añadir vídeo de internet</button>

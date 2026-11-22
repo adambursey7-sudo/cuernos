@@ -22,4 +22,4 @@ Las fichas nuevas salen como «por revisar» hasta que Adam las valida.
 ## Añadir un vídeo de ejemplo
 Añade en `videosBiblioteca.ts`, bajo el `id` de la jugada, `{ "url": "https://www.youtube.com/watch?v=…", "titulo": "qué enseña", "canal": "…" }`. Puedes añadir `"inicio"` y `"fin"` en segundos. Después pasa `node scripts/comprobar-videos.mjs` (necesita internet) para confirmar que el vídeo existe.
 
-Desde la app, cualquier entrenador puede pegar su propio vídeo en cualquier jugada con «+ Añadir vídeo de internet». Ese vídeo se guarda solo en su móvil.
+Desde la app, cualquier entrenador puede pegar su propio vídeo en cualquier jugada con «+ Añadir vídeo de internet». Ese vídeo se guarda en su móvil y va en la copia de seguridad (solo el enlace y el trozo, nunca el vídeo).
