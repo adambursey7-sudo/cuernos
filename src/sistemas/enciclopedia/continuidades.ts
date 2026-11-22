@@ -359,7 +359,7 @@ const FICHAS: Borrador[] = [
     claves: ['El pase al poste va a la mano de fuera, lejos del defensor.', 'El corte sale justo cuando el balón llega al poste.', 'Rellenar siempre los puestos vacíos tras cada corte.'],
     errores: ['Cortar antes de que el poste tenga el balón.', 'Quedarse en el poste tras el corte y atascar al 5.', 'El lado débil se acerca y trae su ayuda.'],
     ejercicios: ['2x0 pase al poste y corte por arriba y por abajo.', '3x3 ala, base y poste con lectura de la ayuda.', '5x5 Princeton con obligación de pasar al poste bajo una vez.'],
-    famosa: 'Serie del ataque Princeton de Pete Carril; se enseña en clínicas de Princeton con este nombre y la heredaron entrenadores de su escuela como Aaron Jennings.',
+    famosa: 'Serie del ataque Princeton de Pete Carril; se enseña en clínicas de Princeton con este nombre y la heredaron entrenadores de su escuela como John Thompson III (Georgetown) o Bill Carmody (Northwestern).',
     fuentes: [{ titulo: 'Hoop Student: «Princeton offense low post series»', url: 'https://hoopstudent.com/basketball-princeton-low-post-series/' }, { titulo: 'Pete Carril: «The Smart Take from the Strong» (libro)' }],
   },
   // ---------------------------------------------------------------- UCLA poste alto
@@ -430,7 +430,7 @@ const FICHAS: Borrador[] = [
     claves: ['Los bloqueadores no salen de su zona ni se cruzan de lado.', 'Los movedores leen al defensor antes de salir del bloqueo.', 'Bloquear, girarse hacia el balón y volver a bloquear: los bloqueadores nunca paran.'],
     errores: ['El movedor sale antes de que llegue el bloqueo.', 'Los bloqueadores se van al mismo lado y se estorban.', 'Tirar sin que haya habido un solo bloqueo.'],
     ejercicios: ['3x0 un bloqueador y dos movedores leyendo curl o abrirse.', '3x3 movedores contra defensores que persiguen o pasan por debajo.', '5x5 solo vale tiro tras bloqueo o canasta del bloqueador.'],
-    famosa: 'Lo creó Dick Bennett en la Universidad de Wisconsin-Green Bay y lo llevó a Wisconsin y Washington State; su hijo Tony Bennett lo usa en la Universidad de Virginia.',
+    famosa: 'Lo creó Dick Bennett en la Universidad de Wisconsin-Green Bay y lo llevó a Wisconsin y Washington State; su hijo Tony Bennett lo usó en la Universidad de Virginia, campeona de la NCAA en 2019.',
     fuentes: [{ titulo: "Coach's Clipboard: «Blocker Mover Offense»", url: `${CC}/BlockerMoverOffense.html` }, F_CC],
   },
   // ---------------------------------------------------------------- Passing game

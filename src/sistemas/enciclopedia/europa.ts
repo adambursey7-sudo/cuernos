@@ -70,7 +70,7 @@ const FICHAS: Borrador[] = [
     inicio: { '1': [75, 104], '2': [30, 80], '3': [140, 14], '4': [10, 14], '5': [104, 18] },
     balon: '1',
     pasos: [
-      paso('2 sube a bloquear al defensor de 1 por el lado izquierdo.', bloqueo('2', [66, 98])),
+      paso('2 sube desde el ala izquierda y bloquea al defensor de 1 por su lado derecho.', bloqueo('2', [84, 98])),
       paso('1 bota hacia la derecha por el bloqueo de 2.', bote('1', [110, 86], [84, 112])),
       paso('2 se abre hacia la izquierda, por fuera de la línea de tres (pick and pop).', corte('2', [56, 104])),
       paso('1 pasa a 2, que tira si su defensor se ha quedado con 1.', pase('1', '2')),

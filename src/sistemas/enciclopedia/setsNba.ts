@@ -62,7 +62,7 @@ const FICHAS: Borrador[] = [
     inicio: { '1': [125, 75], '2': [25, 60], '3': [142, 12], '4': [56, 30], '5': [110, 88] },
     balon: '1',
     pasos: [
-      paso('5 sube a poner el bloqueo directo a 1 en el ala derecha.', bloqueo('5', [117, 84])),
+      paso('5 baja a poner el bloqueo directo a 1 en el ala derecha, por el lado de la línea de fondo.', bloqueo('5', [118, 66])),
       paso('1 bota por el bloqueo hacia la línea de fondo; 5 se abre hacia el codo.', bote('1', [118, 30], [132, 55]), corte('5', [98, 60])),
       paso('4 bloquea al defensor de 2 y 2 se abre hacia la esquina izquierda.', bloqueo('4', [34, 30]), corte('2', [10, 14], [16, 40])),
       paso('1 pasa por debajo, cruzando la zona, a 2 en la esquina para el triple.', pase('1', '2')),
