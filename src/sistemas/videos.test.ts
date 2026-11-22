@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { SANDBOX_VIDEO, direccionIncrustada, guardarVideos, leerTiempo, nuevoClip, reconocerVideo, verTiempo, videosMios } from './videos';
+import { SANDBOX_VIDEO, direccionIncrustada, juntarVideos, limpiarVideos, guardarVideos, leerTiempo, nuevoClip, reconocerVideo, verTiempo, videosMios } from './videos';
 
 describe('enlaces de vídeo', () => {
   it('reconoce YouTube en todas sus formas y Vimeo', () => {
@@ -88,5 +88,27 @@ describe('revisión: vídeos', () => {
     expect(SANDBOX_VIDEO).toContain('allow-scripts');
     expect(SANDBOX_VIDEO).toContain('allow-same-origin');
     expect(SANDBOX_VIDEO).not.toContain('allow-top-navigation');
+  });
+});
+
+describe('revisión 2: vídeos que llegan en una copia', () => {
+  const c = { url: 'https://www.youtube.com/watch?v=AbCdEfGhIjK', titulo: 'x', inicio: 3 };
+  it('el mismo trozo repetido dentro de la copia entra una sola vez', () => {
+    expect(juntarVideos({}, { a: [c, { ...c, titulo: 'otra vez' }] }).a).toHaveLength(1);
+  });
+  it('youtu.be y watch?v= del mismo vídeo son el mismo, y el enlace se guarda corto', () => {
+    const largo = `https://youtu.be/AbCdEfGhIjK?si=${'x'.repeat(5000)}`;
+    const l = limpiarVideos({ a: [{ url: largo, titulo: 'y', inicio: 3 }] });
+    expect(l.a[0].url).toBe('https://www.youtube.com/watch?v=AbCdEfGhIjK');
+    expect(juntarVideos({ a: [c] }, l).a).toHaveLength(1);
+  });
+  it('cargar muchas copias distintas no pasa del tope por jugada', () => {
+    const lista = (desde: number) => Array.from({ length: 50 }, (_, i) => ({ url: c.url, titulo: 't', inicio: desde + i }));
+    expect(juntarVideos({ a: lista(0) }, { a: lista(100) }).a.length).toBeLessThanOrEqual(50);
+  });
+  it('una copia con «__proto__» como jugada no toca nada raro', () => {
+    const l = limpiarVideos(JSON.parse(`{"__proto__": [${JSON.stringify(c)}], "b": [${JSON.stringify(c)}]}`));
+    expect(Object.getPrototypeOf(l)).toBe(Object.prototype);
+    expect(Object.keys(l)).toEqual(['b']);
   });
 });

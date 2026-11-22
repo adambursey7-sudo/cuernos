@@ -83,6 +83,15 @@ export function direccionIncrustada(clip: Pick<Clip, 'url' | 'inicio' | 'fin'>):
   return `https://player.vimeo.com/video/${v.id}?playsinline=1${v.clave ? `&h=${v.clave}` : ''}${clip.inicio ? `#t=${Math.floor(clip.inicio)}s` : ''}`;
 }
 
+/** El enlace de siempre de un vídeo (sin parámetros sueltos): el mismo vídeo pegado de dos formas es el mismo. */
+const enlaceCorto = (v: VideoReconocido) =>
+  v.proveedor === 'youtube' ? `https://www.youtube.com/watch?v=${v.id}` : `https://vimeo.com/${v.id}${v.clave ? `/${v.clave}` : ''}`;
+
+/** Tope de vídeos propios por jugada (también al juntar copias). */
+const MAX_POR_JUGADA = 50;
+/** Nombres que un objeto ya trae de serie: una «jugada» llamada así no se guarda. */
+const IDS_PROHIBIDOS = new Set(['__proto__', 'constructor', 'prototype']);
+
 /** Comprueba lo que escribe el entrenador. Devuelve el trozo listo o el motivo por el que no vale. */
 export function nuevoClip(datos: { url: string; titulo: string; inicio: string; fin: string }): { ok: true; clip: Clip } | { ok: false; motivo: string } {
   const v = reconocerVideo(datos.url);
@@ -91,8 +100,7 @@ export function nuevoClip(datos: { url: string; titulo: string; inicio: string; 
   const fin = leerTiempo(datos.fin);
   if (Number.isNaN(inicio) || Number.isNaN(fin)) return { ok: false, motivo: 'Escribe los tiempos como 1:23 o en segundos.' };
   if (fin !== undefined && fin <= (inicio ?? 0)) return { ok: false, motivo: 'El final tiene que ir después del inicio.' };
-  const url = v.proveedor === 'youtube' ? `https://www.youtube.com/watch?v=${v.id}` : `https://vimeo.com/${v.id}${v.clave ? `/${v.clave}` : ''}`;
-  return { ok: true, clip: { url, titulo: datos.titulo.trim() || 'Mi vídeo', ...(inicio !== undefined ? { inicio } : {}), ...(fin !== undefined ? { fin } : {}) } };
+  return { ok: true, clip: { url: enlaceCorto(v), titulo: datos.titulo.trim() || 'Mi vídeo', ...(inicio !== undefined ? { inicio } : {}), ...(fin !== undefined ? { fin } : {}) } };
 }
 
 type Guardados = Record<string, Clip[]>;
@@ -126,9 +134,9 @@ export function limpiarVideos(x: unknown): Guardados {
   const fuera: Guardados = {};
   if (!x || typeof x !== 'object' || Array.isArray(x)) return fuera;
   for (const [id, lista] of Object.entries(x as Record<string, unknown>).slice(0, 2000)) {
-    if (id.length > 200 || !Array.isArray(lista)) continue;
-    const buenos = lista.filter(valido).slice(0, 50).map((c) => ({
-      url: c.url, titulo: c.titulo.slice(0, 200) || 'Mi vídeo',
+    if (id.length > 200 || IDS_PROHIBIDOS.has(id) || !Array.isArray(lista)) continue;
+    const buenos = lista.filter(valido).slice(0, MAX_POR_JUGADA).map((c) => ({
+      url: enlaceCorto(reconocerVideo(c.url)!), titulo: c.titulo.slice(0, 200) || 'Mi vídeo',
       ...(typeof c.canal === 'string' ? { canal: c.canal.slice(0, 200) } : {}),
       ...(c.inicio !== undefined ? { inicio: c.inicio } : {}), ...(c.fin !== undefined ? { fin: c.fin } : {}),
     }));
@@ -140,10 +148,13 @@ export function limpiarVideos(x: unknown): Guardados {
 /** Junta los vídeos de una copia con los que ya hay: no repite el mismo trozo (mismo enlace y mismo inicio). */
 export function juntarVideos(actual: Guardados, copia: Guardados): Guardados {
   const todo: Guardados = { ...actual };
-  const clave = (c: Clip) => `${c.url}|${c.inicio ?? 0}`;
+  // Mismo vídeo (aunque se pegara de otra forma) y mismo inicio = mismo trozo, también dentro de la propia copia.
+  const clave = (c: Clip) => { const v = reconocerVideo(c.url); return `${v ? enlaceCorto(v) : c.url}|${c.inicio ?? 0}`; };
   for (const [id, lista] of Object.entries(copia)) {
-    const ya = new Set((todo[id] ?? []).map(clave));
-    todo[id] = [...(todo[id] ?? []), ...lista.filter((c) => !ya.has(clave(c)))];
+    if (IDS_PROHIBIDOS.has(id)) continue;
+    const ya = new Set((Object.hasOwn(todo, id) ? todo[id] : []).map(clave));
+    const nuevos = lista.filter((c) => { const k = clave(c); if (ya.has(k)) return false; ya.add(k); return true; });
+    todo[id] = [...(Object.hasOwn(todo, id) ? todo[id] : []), ...nuevos].slice(0, MAX_POR_JUGADA);
   }
   return todo;
 }
