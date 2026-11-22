@@ -127,7 +127,7 @@ const FICHAS: Borrador[] = [
     noUsar: ['Si el rival cambia todos los bloqueos: el twist pierde sentido y es mejor buscar el desajuste.', 'Si el bloqueador no gira rápido: un segundo bloqueo lento solo da faltas en ataque.'],
     cierre: 'Para equipos con un base que cambia bien de dirección y un interior ágil, contra rivales que defienden el bloqueo con ICE.',
     primeraLectura: 'Si el defensor de 1 se adelanta hacia la derecha, el segundo bloqueo lo deja detrás: 1 entra al centro con ventaja.',
-    segundaLectura: 'Si el defensor de 5 sale a frenar a 1, 5 se va al aro y recibe; si ayuda la esquina, pase a 2.',
+    segundaLectura: 'Si el defensor de 5 sale a frenar a 1, 5 se va al aro y recibe; si ayuda la esquina del lado contrario, pase cruzado a 3.',
     respuestasDefensa: ['Cambiar los dos bloqueos para no quedar detrás.', 'Que el defensor de 5 se quede alto y enseñe la mano tras el giro.', 'Ayuda temprana desde la esquina (tag) sobre el que rueda.'],
     contras: ['Con cambio, 1 ataca al grande que le ha tocado en el bote o 5 sella al pequeño cerca del aro.', 'Si el grande se queda alto, 5 rueda pronto (slip) antes del segundo bloqueo.', 'Si la esquina ayuda, pase cruzado a la esquina para tirar.'],
     variantes: ['Twist con 4 en vez de 5, según dónde esté el desajuste.', 'Después del twist, 4 bloquea al que rueda para que se abra arriba (Spain).', 'Twist en un bloqueo directo lateral, en el ala, cuando el defensor manda al base hacia la banda.'],

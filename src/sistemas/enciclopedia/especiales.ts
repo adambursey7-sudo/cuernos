@@ -9,7 +9,7 @@ const F_BREAKTHROUGH: Fuente = { titulo: 'Breakthrough Basketball (breakthroughb
 const F_FIBA_CLINICAS: Fuente = { titulo: 'FIBA Europe Coaching: material de clínicas sobre situaciones especiales' };
 const F_REGLAS: Fuente = { titulo: 'Reglas Oficiales de Baloncesto FIBA: 5 segundos para sacar, 8 segundos para pasar de campo y 24 de posesión' };
 const F_KRAUSE: Fuente = { titulo: 'Jerry Krause, Don Meyer y Jerry Meyer: «Basketball Skills & Drills» (Human Kinetics)' };
-const F_SAQUE_AVANZADO: Fuente = { titulo: 'Reglas Oficiales de Baloncesto FIBA, art. 17 (saque): en los dos últimos minutos, tras un tiempo muerto, el saque de campo trasero puede pasar a la línea de saque del campo de ataque (la NBA tiene una regla parecida)' };
+const F_SAQUE_AVANZADO: Fuente = { titulo: 'Reglas Oficiales de Baloncesto FIBA 2026, art. 17.2.4 (saque): con 2:00 o menos en el último cuarto o en la prórroga, tras un tiempo muerto del equipo que saca en su campo trasero, su entrenador puede elegir sacar desde la línea de saque del campo de ataque (la NBA tiene una regla parecida)', url: 'https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-v1-0.pdf' };
 
 const BOB_PILA: Paso[] = [
   paso('A la palmada de 1, 2 sale a la esquina derecha y 3 sube arriba como seguridad.', corte('2', [138, 14], [110, 45]), corte('3', [45, 88], [60, 70])),
@@ -389,7 +389,7 @@ const FICHAS: Borrador[] = [
       },
     ],
     noUsar: [
-      'Si te queda un tiempo muerto en los dos últimos minutos: pídelo y saca desde el campo de ataque.',
+      'Si te queda un tiempo muerto y estás en los dos últimos minutos del último cuarto o de la prórroga: pídelo y saca desde el campo de ataque.',
       'Si nadie del equipo puede lanzar con seguridad un pase de casi toda la pista.',
     ],
     cierre: 'Lo puede usar cualquier equipo con un pasador de brazo fuerte y un jugador alto que vaya a por el balón arriba.',

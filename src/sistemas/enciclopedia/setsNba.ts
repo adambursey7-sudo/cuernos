@@ -122,7 +122,7 @@ const FICHAS: Borrador[] = [
         texto: 'La defensa no deja ir a 1 hacia la línea de fondo: 5 pone el bloqueo por arriba y se juega un bloqueo directo normal hacia el centro.',
         pasos: [
           paso('El defensor de 1 tapa la línea de fondo: 5 pone el bloqueo directo por el lado de arriba.', bloqueo('5', [116, 82])),
-          paso('1 bota por el bloqueo hacia el centro.', bote('1', [92, 62])),
+          paso('1 bota por el bloqueo hacia el centro.', bote('1', [94, 74], [124, 104])),
           paso('5 rueda al aro.', corte('5', [96, 30])),
           paso('1 pasa a 5 si su defensor salió a frenar el bote.', pase('1', '5')),
         ],
