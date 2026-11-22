@@ -3,6 +3,7 @@ import { SISTEMAS } from './datos';
 import { SISTEMAS_BIBLIOTECA } from './datosBiblioteca';
 import { SISTEMAS_BIBLIOTECA_2 } from './datosBiblioteca2';
 import { SISTEMAS_SENIOR } from './datosSenior';
+import { ENCICLOPEDIA } from './enciclopedia';
 import { NIVELES, type Jugador, type Sistema } from './tipos';
 
 const CLAVE = 'cuernos.mios';
@@ -69,7 +70,7 @@ function miosEnMemoria(): NonNullable<typeof memoMios> {
 
 const todosEnMemoria = (): Sistema[] => {
   const m = miosEnMemoria();
-  m.todos ??= [...SISTEMAS, ...SISTEMAS_SENIOR, ...SISTEMAS_BIBLIOTECA, ...SISTEMAS_BIBLIOTECA_2, ...m.mios];
+  m.todos ??= [...SISTEMAS, ...SISTEMAS_SENIOR, ...SISTEMAS_BIBLIOTECA, ...SISTEMAS_BIBLIOTECA_2, ...ENCICLOPEDIA, ...m.mios];
   return m.todos;
 };
 

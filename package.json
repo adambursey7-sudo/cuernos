@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:scripts": "node --test scripts/puerto-e2e.test.mjs",
-    "e2e": "vite build && node scripts/e2e-flujos.mjs"
+    "e2e": "vite build && node scripts/e2e-flujos.mjs && node scripts/e2e-biblioteca.mjs"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "^5.2.5",

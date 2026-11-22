@@ -4,6 +4,8 @@ import { JugadaVideo } from './JugadaVideo';
 import { coincide } from '../favoritos';
 import { todosLosSistemas } from '../sistemas/almacen';
 import { rindeContra } from '../sistemas/defensas';
+import { escuelaDe, situacionDe } from '../sistemas/enciclopedia/clasificar';
+import type { Escuela, Situacion } from '../sistemas/enciclopedia/formato';
 import { alternarSemana, leerSemana } from '../sistemas/libro';
 import { type DefensaRival, type Dificultad, type Familia, type Nivel, type Sistema, FAMILIAS, NIVELES } from '../sistemas/tipos';
 
@@ -18,6 +20,10 @@ export interface FiltroJugadas {
   dificultad?: Dificultad;
   /** Contra qué defensa del rival rinde la jugada. */
   defensa?: DefensaRival;
+  /** Europa, NBA, universidad, cantera o de todas partes. */
+  escuela?: Escuela;
+  /** Jugada cantada, continuidad, saque, final, contra zona… */
+  situacion?: Situacion;
 }
 
 /** Grupo del libro en el que sale una jugada: su familia, o ataque/defensa si no tiene. */
@@ -110,6 +116,8 @@ export function Sistemas({ abrir, crear, q, soloFavoritos, filtro, favoritos, al
       (!filtro.semana || semana.includes(s.id)) &&
       (!filtro.defensa || rindeContra(s, filtro.defensa)) &&
       (!filtro.dificultad || s.dificultad === filtro.dificultad) &&
+      (!filtro.escuela || escuelaDe(s) === filtro.escuela) &&
+      (!filtro.situacion || situacionDe(s) === filtro.situacion) &&
       (!filtro.nivel || orden(s.nivelMinimo) <= orden(filtro.nivel)),
   );
   // Con cientos de jugadas, solo se pintan los grupos abiertos, y cada tarjeta se repinta solo si cambia lo suyo.

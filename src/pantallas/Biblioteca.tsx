@@ -9,6 +9,7 @@ import type { Ejercicio as EjercicioIA } from '../recursos/guardarEjercicioIA';
 import type { Cuestionario } from '../recursos/ia';
 import type { Recurso } from '../recursos/recursos';
 import { DEFENSAS_RIVAL, DIFICULTADES, FAMILIAS, NIVELES, type Dificultad } from '../sistemas/tipos';
+import { ESCUELAS, SITUACIONES } from '../sistemas/enciclopedia/formato';
 import { Chips, Ejercicios } from './Ejercicios';
 import { Sistemas, type FiltroJugadas } from './Sistemas';
 import { VistasEjercicios, type Vista } from './VistasEjercicios';
@@ -105,6 +106,8 @@ export function Biblioteca({ rama, cambiar, abrir, abrirEjercicio, crear, retoca
             {rama === 'jugadas' ? (
               <>
                 <Chips etiqueta="Tipo" todos="Ataque y defensa" opciones={TIPOS} valor={jugadas.tipo} cambiar={(tipo) => setJugadas({ ...jugadas, tipo })} />
+                <Chips etiqueta="Escuela" todos="Todas" opciones={ESCUELAS} valor={jugadas.escuela} cambiar={(escuela) => setJugadas({ ...jugadas, escuela })} />
+                <Chips etiqueta="Situación" todos="Todas" opciones={SITUACIONES} valor={jugadas.situacion} cambiar={(situacion) => setJugadas({ ...jugadas, situacion })} />
                 <Chips etiqueta="Libro de jugadas" todos="Todas" opciones={FAMILIAS} valor={jugadas.familia} cambiar={(familia) => setJugadas({ ...jugadas, familia })} />
                 <Chips etiqueta="Esta semana" todos="Todas" opciones={[{ id: 'si' as const, nombre: 'Solo las de esta semana' }]} valor={jugadas.semana ? 'si' : undefined} cambiar={(v) => setJugadas({ ...jugadas, semana: v === 'si' })} />
                 <Chips etiqueta="Nivel del equipo" todos="Cualquier nivel" opciones={NIVELES} valor={jugadas.nivel} cambiar={(nivel) => setJugadas({ ...jugadas, nivel })} />

@@ -14,6 +14,9 @@ import type { Ficha as FichaDatos } from '../recursos/fichas';
 import { Tarjetas } from '../imprimir/Tarjetas';
 import { guardarUltima } from '../ultima';
 import { Presentacion } from './Presentacion';
+import { VideosJugada } from './VideosJugada';
+import { videosDeLaBiblioteca } from '../sistemas/enciclopedia';
+import { ESCUELAS, SITUACIONES, type Ampliacion } from '../sistemas/enciclopedia/formato';
 
 const CLAVE_DEFENSA = 'cuernos.defensa';
 /** Lo que hay que mover el dedo en horizontal (px) para que cuente como deslizar y no como toque. */
@@ -62,6 +65,7 @@ export function Sistema(props: { s: SistemaDatos; pasoInicial?: number; volver: 
 
 function SistemaPantalla({ s, pasoInicial = 0, volver, editar, botones, abrirEjercicio }: { s: SistemaDatos; pasoInicial?: number; volver: () => void; editar: (base: SistemaDatos) => void; botones?: ReactNode; abrirEjercicio?: (id: string) => void }) {
   const [borrando, setBorrando] = useState(false);
+  const a = s as SistemaDatos & Partial<Ampliacion>;
   const total = s.pasos.length;
   const niveles = NIVELES.slice(NIVELES.findIndex((n) => n.id === s.nivelMinimo));
   const [nivel, setNivel] = useState<Nivel>(niveles.some((n) => n.id === 'cadete') ? 'cadete' : niveles[0].id);
@@ -107,10 +111,16 @@ function SistemaPantalla({ s, pasoInicial = 0, volver, editar, botones, abrirEje
 
   return (
     <section className="pantalla sistema">
+      <div className="sistema-juego">
       <div className="cabecera">
         <button className="atras" onClick={volver} aria-label="Volver">‹</button>
         <h1 className="nombre-sistema">{s.nombre}</h1>
       </div>
+      {(a.ingles || a.escuela || a.situacion) && (
+        <p className="meta subtitulo-sistema">
+          {[a.ingles && `En inglés: ${a.ingles}`, ESCUELAS.find((e) => e.id === a.escuela)?.nombre, SITUACIONES.find((e) => e.id === a.situacion)?.nombre].filter(Boolean).join(' · ')}
+        </p>
+      )}
       <div className="niveles" role="tablist" aria-label="Nivel del equipo">
         {niveles.map((n) => (
           <button key={n.id} role="tab" aria-selected={n.id === nivel} className={n.id === nivel ? 'chip on' : 'chip'} onClick={() => setNivel(n.id)}>
@@ -183,10 +193,15 @@ function SistemaPantalla({ s, pasoInicial = 0, volver, editar, botones, abrirEje
       )}
       <div className="mandos">
         <button onClick={() => jugada.anterior()} disabled={t <= 1}>Atrás</button>
-        <button onClick={() => jugada.todo()}>▶ Jugada</button>
+        <button onClick={() => (jugada.jugando ? jugada.parar() : jugada.aMedias ? jugada.seguir() : jugada.todo())} aria-label={jugada.jugando ? 'Pausa' : jugada.aMedias ? 'Seguir la jugada' : 'Ver la jugada entera'}>
+          {jugada.jugando ? '❚❚ Pausa' : jugada.aMedias ? '▶ Seguir' : '▶ Jugada'}
+        </button>
         <button className="principal" onClick={() => jugada.siguiente()} disabled={t >= total}>Siguiente</button>
       </div>
 
+      </div>
+
+      <div className="sistema-ficha">
       {s.noUsar && s.noUsar.length > 0 && (
         <div className="no-usar">
           <h2>Cuándo no usarlo</h2>
@@ -196,13 +211,19 @@ function SistemaPantalla({ s, pasoInicial = 0, volver, editar, botones, abrirEje
       {s.cierre && <p className="cierre-sistema">{s.cierre}</p>}
 
       <div className="ficha">
-        <h2>Idea</h2>
+        <h2>Para qué sirve</h2>
         <p>{s.idea}</p>
+        {a.espacios && (<><h2>Puestos y espacios</h2><p>{a.espacios}</p></>)}
+        {a.primeraLectura && (<><h2>Primera lectura</h2><p>{a.primeraLectura}</p></>)}
+        {a.segundaLectura && (<><h2>Segunda lectura</h2><p>{a.segundaLectura}</p></>)}
+        {a.respuestasDefensa && a.respuestasDefensa.length > 0 && (<><h2>{s.tipo === 'defensa' ? 'Cómo la atacan' : 'Cómo la para la defensa'}</h2><ul>{a.respuestasDefensa.map((e) => <li key={e}>{e}</li>)}</ul></>)}
+        {a.contras && a.contras.length > 0 && (<><h2>{s.tipo === 'defensa' ? 'Y qué hace la defensa entonces' : 'Y qué hace el ataque entonces'}</h2><ul>{a.contras.map((e) => <li key={e}>{e}</li>)}</ul></>)}
         <h2>Lectura en {NIVELES.find((n) => n.id === nivel)!.nombre.toLowerCase()}</h2>
         <p>{lectura ?? 'Esta ficha aún no tiene lectura para este nivel.'}</p>
         {s.objetivo && (<><h2>Objetivo</h2><p>{s.objetivo}</p></>)}
         {s.cuando && (<><h2>Cuándo usarlo</h2><p>{s.cuando}</p></>)}
         {s.progresion?.[nivel] && (<><h2>Cómo se enseña en {NIVELES.find((n) => n.id === nivel)!.nombre.toLowerCase()}</h2><p>{s.progresion[nivel]}</p></>)}
+        {a.claves && a.claves.length > 0 && (<><h2>Claves para enseñarla</h2><ul>{a.claves.map((e) => <li key={e}>{e}</li>)}</ul></>)}
         <h2>Errores típicos</h2>
         <ul>{s.errores.map((e) => <li key={e}>{e}</li>)}</ul>
         {s.variantes && s.variantes.length > 0 && (<><h2>Variantes</h2><ul>{s.variantes.map((e) => <li key={e}>{e}</li>)}</ul></>)}
@@ -220,8 +241,17 @@ function SistemaPantalla({ s, pasoInicial = 0, volver, editar, botones, abrirEje
           ))}
         </ul>
         <p className="pie">{s.tipo === 'defensa' ? `Se usa contra ${s.contra}.` : `Contra defensa ${s.contra}.`}{s.dificultad ? ` Dificultad: ${DIFICULTADES.find((d) => d.id === s.dificultad)?.nombre.toLowerCase()}.` : ''}</p>
-        {s.revisar && <p className="aviso">Borrador por revisar. Fuente: {s.fuente}</p>}
+        {a.famosa && (<><h2>Quién la hizo famosa</h2><p>{a.famosa}</p></>)}
+        {a.fuentes && a.fuentes.length > 0 ? (
+          <>
+            <h2>Fuentes</h2>
+            <ul className="fuentes">{a.fuentes.map((f) => <li key={f.titulo}>{f.url ? <a href={f.url} target="_blank" rel="noopener noreferrer">{f.titulo}</a> : f.titulo}</li>)}</ul>
+            {s.revisar && <p className="aviso">Ficha por revisar: explicada con palabras propias a partir de estas fuentes.</p>}
+          </>
+        ) : s.revisar && <p className="aviso">Borrador por revisar. Fuente: {s.fuente}</p>}
       </div>
+
+      <VideosJugada key={s.id} id={s.id} nombre={s.nombre} deLaBiblioteca={videosDeLaBiblioteca(s)} />
 
       <MandarASesion s={s} />
 
@@ -244,6 +274,7 @@ function SistemaPantalla({ s, pasoInicial = 0, volver, editar, botones, abrirEje
         ) : (
           <button onClick={() => editar(s)}>⧉ Duplicar como variante</button>
         )}
+      </div>
       </div>
     </section>
   );

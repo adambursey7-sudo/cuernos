@@ -1054,3 +1054,29 @@ button.principal.ancho { font-size: 1rem; }
 /* Listas largas (cientos de jugadas): el navegador no maqueta ni pinta las tarjetas que quedan fuera de la pantalla. */
 .lista > li.con-estrella { content-visibility: auto; contain-intrinsic-size: auto 170px; }
 @media print { .lista > li.con-estrella { content-visibility: visible; } }
+
+/* ===== Enciclopedia de jugadas (loop Biblioteca de sistemas) ===== */
+.sistema-juego, .sistema-ficha { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; min-width: 0; }
+.subtitulo-sistema { margin: -6px 0 0; }
+.ficha .fuentes a { color: var(--principal); overflow-wrap: anywhere; }
+.videos-jugada { display: grid; gap: 10px; padding-top: 6px; border-top: 1px solid var(--superficie); }
+.videos-jugada h2 { font: 800 1.3rem/1 var(--display); text-transform: uppercase; color: var(--principal); margin: 12px 0 0; }
+.video-marco { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r-md); overflow: hidden; background: #000; }
+.video-marco iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.lista-videos { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.video-fila { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.video-fila .chip { flex: none; min-width: 84px; }
+.video-datos { display: grid; min-width: 0; flex: 1; }
+.video-datos > span:first-child { overflow-wrap: anywhere; }
+.form-video { display: grid; gap: 10px; padding: var(--e3, 12px); border-radius: var(--r-md); background: var(--superficie); }
+.form-video label { display: grid; gap: 4px; font-weight: 700; min-width: 0; }
+.form-video input { min-height: 44px; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.fila-tiempos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+/* En el portátil: la pizarra a la izquierda, quieta, y la ficha a la derecha. */
+@media (min-width: 1000px) {
+  main:has(> .pantalla.sistema), main:has(.pantalla.sistema) { max-width: 1180px; }
+  .pantalla.sistema { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; }
+  .sistema-juego { position: sticky; top: 12px; }
+  /* la pizarra cabe entera con la cabecera y los botones a la vista, sin tener que bajar */
+  .sistema-juego .pizarra { width: 100%; max-width: max(340px, calc(100vh - 400px)); justify-self: center; }
+}
