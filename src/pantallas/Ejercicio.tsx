@@ -46,7 +46,7 @@ export function Ejercicio({ e, volver, verSistema }: { e: EjercicioDatos; volver
               <span className="de">/ {total}</span>
             </div>
             <div className="extras">
-              <button className="chip" onClick={() => jugada.cambiarVelocidad()} aria-label="Cambiar la velocidad">
+              <button className="chip" onClick={() => jugada.cambiarVelocidad()} aria-label={`${String(jugada.velocidad).replace('.', ',')}× de velocidad: cambiar`}>
                 {String(jugada.velocidad).replace('.', ',')}×
               </button>
               <button className={conDefensa ? 'chip defensa on' : 'chip defensa'} aria-pressed={conDefensa} onClick={() => setConDefensa(!conDefensa)} aria-label="Enseñar u ocultar la defensa">

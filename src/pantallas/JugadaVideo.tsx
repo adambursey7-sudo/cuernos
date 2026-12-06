@@ -7,6 +7,7 @@ import type { Sistema } from '../sistemas/tipos';
 import { validarEjercicio } from '../recursos/ejercicioIA';
 import { sacarFotogramas } from '../recursos/fotogramas';
 import { enviarVideo, esperar, leerConexion } from '../recursos/jarvis';
+import { Aviso, textoDeFallo } from '../ui/aviso';
 
 type Fase = 'elegir' | 'sacando' | 'esperando';
 
@@ -30,10 +31,10 @@ export function JugadaVideo({ volver, guardada }: { volver: () => void; guardada
       const id = await enviarVideo(con, fotos);
       const crudo = await esperar(con, id, () => cancelado.current);
       const r = validarEjercicio(crudo, nuevoId());
-      if (!r.ok) throw new Error(`Claude no ha podido dibujar la jugada (${r.motivo}). Prueba con un vídeo más claro o más corto.`);
+      if (!r.ok) throw new Aviso('Claude no ha conseguido dibujar la jugada. Prueba con un vídeo más claro o más corto.');
       setBorrador({ ...r.sistema, tipo: 'ataque', nivelMinimo: 'senior', borrador: true });
     } catch (e) {
-      if (!cancelado.current) setError(e instanceof Error ? e.message : 'No ha salido bien.');
+      if (!cancelado.current) setError(textoDeFallo(e, 'No ha salido bien. Inténtalo otra vez.'));
     } finally {
       setFase('elegir');
     }
@@ -54,7 +55,7 @@ export function JugadaVideo({ volver, guardada }: { volver: () => void; guardada
     <section className="pantalla borrador-ia">
       <div className="cabecera">
         <button className="atras" onClick={() => { cancelado.current = true; volver(); }} aria-label="Volver a las jugadas">‹</button>
-        <h2 className="nombre-sistema">Jugada desde un vídeo</h2>
+        <h1 className="nombre-sistema">Jugada desde un vídeo</h1>
       </div>
       {!con && <p className="aviso">Primero conecta Jarvis: en Biblioteca → Ejercicios → «Pedir a Claude» se hace una sola vez.</p>}
       {con && !borrador && (
@@ -71,7 +72,7 @@ export function JugadaVideo({ volver, guardada }: { volver: () => void; guardada
       {borrador && (
         <>
           <p className="meta">Borrador de Claude · {aviso ? 'guardado' : 'sin guardar'}</p>
-          <h3 className="sub">{borrador.nombre}</h3>
+          <h2 className="sub">{borrador.nombre}</h2>
           <PizarraGrande sistema={borrador} conPasos />
           {aviso ? <p className="aviso" role="status">{aviso}</p> : (
             <>

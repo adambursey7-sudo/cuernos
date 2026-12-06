@@ -26,7 +26,7 @@ export function ImportarCalendario({ t, volver, guardar }: { t: Temporada; volve
     try {
       const contenido = await archivo.text();
       setIcs(contenido);
-      mostrar(leerIcs(contenido, miEquipo), 'No he encontrado eventos en ese archivo. Tiene que ser un .ics.');
+      mostrar(leerIcs(contenido, miEquipo), 'No he encontrado partidos ni entrenos en ese archivo. Tiene que ser un archivo de calendario (los que acaban en .ics).');
     } catch {
       setMensaje('No he podido leer ese archivo.');
     }
@@ -40,14 +40,14 @@ export function ImportarCalendario({ t, volver, guardar }: { t: Temporada; volve
         <button className="atras" onClick={volver} aria-label="Volver al calendario">‹</button>
         <h2 className="nombre-sistema">Importar al calendario</h2>
       </div>
-      <p className="meta">Elige un archivo .ics de tu calendario o pega la lista de jornadas de la federación. Lo que no esté claro sale con «?» para que lo repases.</p>
+      <p className="meta">Elige un archivo de calendario (acaba en .ics; lo dan Google Calendar y muchas federaciones) o pega la lista de jornadas de la federación. Lo que no esté claro sale con «?» para que lo repases.</p>
       <label className="subir-archivo">
         <input type="file" accept=".ics,text/calendar" onChange={(ev) => { void subir(ev.target.files?.[0]); ev.target.value = ''; }} />
-        Elegir archivo .ics
+        Elegir archivo de calendario
       </label>
       <label className="campo-diario">
         <span>Mi equipo, como sale en el calendario de la federación (para saber casa/fuera y el rival)</span>
-        <input value={miEquipo} placeholder="Ej.: SANTA ROSA DE LIMA FESD - JUVENTUD LAGUNA" onChange={(ev) => { setMiEquipo(ev.target.value); if (ics) mostrar(leerIcs(ics, ev.target.value), 'No he encontrado eventos en ese archivo. Tiene que ser un .ics.'); }} />
+        <input value={miEquipo} placeholder="Ej.: SANTA ROSA DE LIMA FESD - JUVENTUD LAGUNA" onChange={(ev) => { setMiEquipo(ev.target.value); if (ics) mostrar(leerIcs(ics, ev.target.value), 'No he encontrado partidos ni entrenos en ese archivo. Tiene que ser un archivo de calendario (los que acaban en .ics).'); }} />
       </label>
       <label className="campo-diario">
         <span>O pega la lista de jornadas</span>

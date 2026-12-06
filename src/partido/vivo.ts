@@ -274,3 +274,28 @@ export function avisosDirecto(enPista: { id: string; numero?: string }[], fuera:
   }
   return avisos;
 }
+
+/** Nombre corto para la tarjeta de cada jugadora en pista (columnas de ~60 px a 360 px de ancho): el nombre de pila y,
+ *  si dos en pista lo comparten, la inicial del primer apellido («Ana M.»). Si aun así coinciden, el nombre entero. */
+export function nombresCortos(js: { id: string; nombre?: string }[]): Record<string, string> {
+  const partes = (n?: string) => (n ?? '').trim().split(/\s+/).filter(Boolean);
+  const pila = (n?: string) => partes(n)[0] ?? '';
+  const conInicial = (n?: string) => { const p = partes(n); return p.length > 1 ? `${p[0]} ${p[1][0].toUpperCase()}.` : p[0] ?? ''; };
+  const cuenta = (f: (n?: string) => string) => js.reduce<Record<string, number>>((m, j) => { const k = f(j.nombre).toLowerCase(); m[k] = (m[k] ?? 0) + 1; return m; }, {});
+  const c1 = cuenta(pila), c2 = cuenta(conInicial);
+  const out: Record<string, string> = {};
+  for (const j of js) {
+    const p = pila(j.nombre);
+    if (!p) out[j.id] = 'Sin nombre';
+    else if (c1[p.toLowerCase()] === 1) out[j.id] = p;
+    else if (c2[conInicial(j.nombre).toLowerCase()] === 1) out[j.id] = conInicial(j.nombre);
+    else out[j.id] = (j.nombre ?? '').trim();
+  }
+  return out;
+}
+
+/** Guiones invisibles (U+00AD) entre sílabas de las palabras largas, para que el navegador pueda partirlas con guion
+ *  en una tarjeta estrecha: «Maximiliana» -> «Maxi-miliana». Regla sencilla: corta delante de consonante + vocal. */
+export function conGuiones(texto: string, desde = 8): string {
+  return texto.split(' ').map((p) => (p.length <= desde ? p : p.replace(/([aeiouáéíóúü])([b-df-hj-np-tv-zñ])(?=[aeiouáéíóúü])/gi, '$1\u00AD$2'))).join(' ');
+}

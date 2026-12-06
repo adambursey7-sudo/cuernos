@@ -71,7 +71,7 @@ export function Conexiones({ volver }: { volver: () => void }) {
       setEnvio(null);
       if (colados.length) setAviso(`Ojo: el borrador trae nombres (${colados.join(', ')}). Cámbialos por el dorsal antes de pasarlo.`);
     } catch (e) {
-      setAviso(e instanceof ErrorIA ? e.message : 'Algo falló. Inténtalo otra vez.');
+      setAviso(e instanceof ErrorIA ? e.message : 'Algo ha fallado. Inténtalo otra vez.');
     } finally {
       setEsperando(false);
     }
@@ -87,12 +87,12 @@ export function Conexiones({ volver }: { volver: () => void }) {
     <section className="pantalla">
       <div className="cabecera">
         <button className="atras" onClick={volver} aria-label="Volver">‹</button>
-        <h2 className="nombre-sistema">Conexiones y exportar</h2>
+        <h1 className="nombre-sistema">Conexiones y exportar</h1>
       </div>
       {aviso && <p className="aviso-copia" role="status">{aviso}</p>}
 
       <div className="bloque-equipo">
-        <h3 className="sub">Inteligencia artificial</h3>
+        <h2 className="sub">Inteligencia artificial</h2>
         <p className="meta">Es opcional: la app funciona igual sin esto. Las claves se quedan solo en este móvil y no van en la copia de seguridad. Nada se envía sin que veas antes el texto, y siempre con dorsales en vez de nombres.</p>
         <p className="meta">Ahora contesta: <b>{quien === 'jarvis' ? 'Jarvis (tu PC)' : quien === 'gemini' ? 'Gemini' : 'nadie todavía'}</b></p>
         <div className="niveles filtro" role="group" aria-label="Quién contesta">
@@ -117,7 +117,7 @@ export function Conexiones({ volver }: { volver: () => void }) {
       </div>
 
       <div className="bloque-equipo">
-        <h3 className="sub">Mensaje para las familias</h3>
+        <h2 className="sub">Mensaje para las familias</h2>
         <p className="meta">{semana ? 'He puesto el resumen de la semana pasada.' : 'Escribe los datos que quieres que use.'} Solo dorsales, nunca nombres.</p>
         {!envio ? (
           <>
@@ -145,7 +145,7 @@ export function Conexiones({ volver }: { volver: () => void }) {
       </div>
 
       <div className="bloque-equipo">
-        <h3 className="sub">Exportar</h3>
+        <h2 className="sub">Exportar</h2>
         {!equipo ? <p className="vacio">Crea primero un equipo.</p> : (
           <>
             <p className="meta">Solo dorsales: sin nombres ni lesiones. El CSV se abre en Excel y en Hojas de cálculo.</p>
@@ -163,8 +163,8 @@ export function Conexiones({ volver }: { volver: () => void }) {
             )}
             {t && (
               <div className="dos-botones">
-                <button className="secundario" onClick={() => descargar(escribirIcs(equipo.nombre, itemsParaIcs(t), { avisarMin: 60, sinEntrenos: true }), `${archivo}-partidos.ics`, 'text/calendar')}>Calendario: partidos (.ics)</button>
-                <button className="secundario" onClick={() => descargar(escribirIcs(equipo.nombre, itemsParaIcs(t), { avisarMin: 60 }), `${archivo}-todo.ics`, 'text/calendar')}>Calendario: todo (.ics)</button>
+                <button className="secundario" onClick={() => descargar(escribirIcs(equipo.nombre, itemsParaIcs(t), { avisarMin: 60, sinEntrenos: true }), `${archivo}-partidos.ics`, 'text/calendar')}>Calendario: solo partidos</button>
+                <button className="secundario" onClick={() => descargar(escribirIcs(equipo.nombre, itemsParaIcs(t), { avisarMin: 60 }), `${archivo}-todo.ics`, 'text/calendar')}>Calendario: entrenos y partidos</button>
               </div>
             )}
           </>

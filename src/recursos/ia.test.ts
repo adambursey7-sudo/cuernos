@@ -176,4 +176,15 @@ describe('conexión con Jarvis', () => {
     });
     expect(await esperar({ url: 'https://a.ts.net', token: 'x' }, 'i', () => false, 1)).toBe('Ya');
   });
+
+  it('un corte de cobertura (el móvil dice que no hay red un momento) tampoco tira la espera', async () => {
+    // Revisión del fin de semana: con el aviso nuevo «No hay conexión…», ese corte ya no se reintentaba.
+    let n = 0;
+    vi.stubGlobal('navigator', { onLine: false });
+    vi.stubGlobal('fetch', async () => {
+      if (++n === 1) throw new TypeError('network');
+      return { ok: true, status: 200, json: async () => ({ status: 'lista', a: 'Ya' }) };
+    });
+    expect(await esperar({ url: 'https://a.ts.net', token: 'x' }, 'i', () => false, 1)).toBe('Ya');
+  });
 });

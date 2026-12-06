@@ -38,6 +38,8 @@ export interface LecturaPista {
 export interface Sistema {
   id: string;
   nombre: string;
+  /** Otros nombres con los que se conoce (en inglés o en el argot de banquillo): también los busca el buscador. */
+  otrosNombres?: string[];
   tipo: 'ataque' | 'defensa';
   contra: string;
   nivelMinimo: Nivel;
@@ -75,9 +77,21 @@ export interface Sistema {
   noUsar?: string[];
   /** Frase final: qué equipo puede usarlo. */
   cierre?: string;
+  /** Contra qué defensas del rival rinde y cuáles le cuestan (alimenta el filtro). */
+  defensas?: { bien: DefensaRival[]; mal: DefensaRival[] };
+  /** Una frase: contra qué defensa sufre y por qué. */
+  sufre?: string;
   /** De dónde sale la idea (escuela, entrenador o reglamento). Sin fuente no hay sistema. */
   fuente?: string;
 }
+
+/** Tipos de defensa del rival para el filtro «contra qué defensa». */
+export type DefensaRival = 'individual' | 'zona' | 'presion';
+export const DEFENSAS_RIVAL: { id: DefensaRival; nombre: string }[] = [
+  { id: 'individual', nombre: 'Individual' },
+  { id: 'zona', nombre: 'Zona' },
+  { id: 'presion', nombre: 'Presión' },
+];
 
 export type Dificultad = 1 | 2 | 3;
 export const DIFICULTADES: { id: Dificultad; nombre: string }[] = [

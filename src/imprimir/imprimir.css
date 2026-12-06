@@ -16,7 +16,7 @@
 .papel-pasos figcaption { font-size: 0.82rem; margin-top: 2px; }
 .papel-pasos figcaption b { display: block; font: 900 0.85rem var(--display); text-transform: uppercase; }
 .papel-columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; break-inside: avoid; }
-.papel footer { margin-top: 10px; font-size: 0.7rem; color: #777; }
+.papel footer { margin-top: 10px; font-size: 0.7rem; color: #595959; }
 
 @page { size: A4; margin: 12mm; }
 @media print {
@@ -34,7 +34,7 @@
 .elegir-tarjetas label { display: flex; gap: 8px; align-items: center; }
 .folio-tarjetas { grid-template-columns: 1fr 1fr; gap: 0; margin-bottom: 12px; }
 .carta { border: 1px dashed #999; padding: 6px; display: grid; gap: 4px; align-content: start; break-inside: avoid; }
-.carta h3 { margin: 0; font: 900 0.95rem/1 var(--display); text-transform: uppercase; }
+.carta h2 { margin: 0; font: 900 0.95rem/1 var(--display); text-transform: uppercase; }
 .carta p { font-size: 0.75rem; }
 .carta-pistas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
 .carta-pistas .pista { border: 1px solid #999; }
@@ -42,4 +42,11 @@
   .folio-tarjetas { break-after: page; margin: 0; height: 273mm; grid-template-rows: repeat(4, 1fr); }
   .folio-tarjetas:last-child { break-after: auto; }
   .carta p { font-size: 8.5pt; }
+}
+
+/* Mi libro de jugadas: un folio por jugada. */
+.libro-folio { margin-bottom: 14px; }
+@media print {
+  .libro-folio { break-after: page; margin: 0; }
+  .libro-folio:last-child { break-after: auto; }
 }

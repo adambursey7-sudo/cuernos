@@ -138,3 +138,14 @@ describe('exportar', () => {
     expect(hojaEstadistica(e, 'Equipo', {})).not.toContain('<script>');
   });
 });
+
+describe('Jarvis sin conexión', () => {
+  it('sin red en el móvil dice que falta internet, no que el PC está apagado', async () => {
+    const { emparejar, SIN_RED_JARVIS } = await import('../recursos/jarvis');
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('network'); }));
+    vi.stubGlobal('navigator', { onLine: false });
+    await expect(emparejar('https://pc.ejemplo.ts.net', '123456')).rejects.toThrow(SIN_RED_JARVIS);
+    vi.stubGlobal('navigator', { onLine: true });
+    await expect(emparejar('https://pc.ejemplo.ts.net', '123456')).rejects.toThrow(/No llego a Jarvis/);
+  });
+});

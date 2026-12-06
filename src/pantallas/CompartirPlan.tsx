@@ -23,7 +23,7 @@ export function CompartirPlan({ e, equipo, jugadoras = [] }: { e: Evento; equipo
   const imprimir = () => {
     // Hoja aparte (ya con el texto escapado): se abre y se imprime o guarda en PDF desde el navegador.
     const url = URL.createObjectURL(new Blob([hojaPlan(e, equipo)], { type: 'text/html' }));
-    if (!window.open(url, '_blank')) setAviso('El navegador ha bloqueado la hoja.');
+    if (!window.open(url, '_blank')) setAviso('El móvil no ha dejado abrir la hoja para imprimir. Inténtalo otra vez.');
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   };
   const tarjeta = async () => {
@@ -43,7 +43,7 @@ export function CompartirPlan({ e, equipo, jugadoras = [] }: { e: Evento; equipo
     const todas = leerDiario().jugadoras.filter((j) => j.equipoId === eq?.id);
     const html = hojaPartido(e, equipo, jugadoras.length ? jugadoras : todas, { nombres, faltas: reglas.faltas, cuartos: reglas.periodos });
     const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-    if (!window.open(url, '_blank')) setAviso('El navegador ha bloqueado la hoja.');
+    if (!window.open(url, '_blank')) setAviso('El móvil no ha dejado abrir la hoja para imprimir. Inténtalo otra vez.');
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   };
   return (

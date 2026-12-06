@@ -17,9 +17,11 @@ import { guardarRecursos, juntarRecursos, leerRecursos } from '../recursos/recur
 import { guardarTemporadas, juntarTemporadas, leerTemporadas } from '../temporada/temporada';
 import { guardarTodosMios, leerMios } from '../sistemas/almacen';
 import { guardarEspacios, leerEspacios } from '../sistemas/espacios';
+import { guardarTodosMisVideos, juntarVideos, todosMisVideos } from '../sistemas/videos';
 import { SISTEMAS } from '../sistemas/datos';
 import { aplicarLectura, ESCALAS, leerLectura, NOMBRES_LETRA, type Letra } from '../preferencias';
 import { aplicarColores, ASPECTOS, guardarAspecto, leerAspecto, leerColores, NOMBRES_COLOR, PALETAS, type Colores } from '../temas';
+import { textoDeFallo } from '../ui/aviso';
 
 const CAMPOS = Object.keys(NOMBRES_COLOR) as (keyof Colores)[];
 const igual = (a: Colores, b: Colores) => CAMPOS.every((k) => a[k].toLowerCase() === b[k].toLowerCase());
@@ -41,7 +43,7 @@ export function Ajustes({ abrirBandeja, abrirConexiones }: { abrirBandeja: () =>
     const mios = leerMios();
     const nombre = `horns-copia-${new Date().toISOString().slice(0, 10)}.json`;
     const sesiones = leerSesiones();
-    const archivo = new File([armarCopia(mios, c, leerDiario(), leerTemporadas(), leerRecursos(), leerFichas(), false, leerEtiquetas(), leerReflexiones(), { sesiones, espacios: leerEspacios(), favoritos: leerFavoritos(), semana: leerSemana(), porEquipo: { favoritos: listasPropias('favoritos'), semana: listasPropias('semana') } })], nombre, { type: 'application/json' });
+    const archivo = new File([armarCopia(mios, c, leerDiario(), leerTemporadas(), leerRecursos(), leerFichas(), false, leerEtiquetas(), leerReflexiones(), { sesiones, espacios: leerEspacios(), videos: todosMisVideos(), favoritos: leerFavoritos(), semana: leerSemana(), porEquipo: { favoritos: listasPropias('favoritos'), semana: listasPropias('semana') } })], nombre, { type: 'application/json' });
     const njug = leerDiario().jugadoras.length;
     const nequ = leerDiario().equipos.length;
     const resumen = `${nequ} ${nequ === 1 ? 'equipo' : 'equipos'}, ${njug} ${njug === 1 ? 'jugador o jugadora' : 'jugadores y jugadoras'}, ${sesiones.length} ${sesiones.length === 1 ? 'sesión' : 'sesiones'}, ${mios.length} ${mios.length === 1 ? 'jugada' : 'jugadas'} y tus colores`;
@@ -72,7 +74,7 @@ export function Ajustes({ abrirBandeja, abrirConexiones }: { abrirBandeja: () =>
     try {
       copia = leerCopia(await archivo.text());
     } catch (err) {
-      setAviso(err instanceof Error ? err.message : 'No se ha podido cargar la copia.');
+      setAviso(textoDeFallo(err, 'No se ha podido cargar la copia. Comprueba que es el archivo de copia de Horns.'));
       return;
     }
     if (copia.colores) poner(copia.colores);
@@ -87,6 +89,7 @@ export function Ajustes({ abrirBandeja, abrirConexiones }: { abrirBandeja: () =>
       ['el diario', () => !copia.reflexiones || guardarReflexiones(juntarReflexiones(leerReflexiones(), copia.reflexiones))],
       ['las sesiones', () => !copia.sesiones || guardarSesiones(juntarSesiones(leerSesiones(), copia.sesiones))],
       ['los espacios de la cancha', () => !copia.espacios || guardarEspacios(juntarPorId(leerEspacios(), copia.espacios))],
+      ['los vídeos pegados', () => { if (copia.videos) guardarTodosMisVideos(juntarVideos(todosMisVideos(), copia.videos)); return true; }],
       ['los favoritos', () => !copia.favoritos || guardarFavoritos(unirTextos(leerFavoritos(), copia.favoritos))],
       ['el libro de la semana', () => !copia.semana || guardarSemana(unirTextos(leerSemana(), copia.semana))],
       ['lo de cada equipo', () => {

@@ -2,8 +2,9 @@
 // debe ir sin nombres (la pantalla lo enseña antes de enviar). Sin conexión o sin configurar, falla con un mensaje claro.
 import { enviar, esperar, ErrorJarvis, leerConexion } from '../recursos/jarvis';
 import { leerConexiones, type Conexiones, type Proveedor } from './ajustes';
+import { Aviso } from '../ui/aviso';
 
-export class ErrorIA extends Error {}
+export class ErrorIA extends Aviso {}
 
 /** Quién contestaría ahora mismo, o undefined si no hay nada configurado. */
 export function proveedorActivo(c: Conexiones = leerConexiones(), jarvis = !!leerConexion()): Proveedor | undefined {
@@ -39,7 +40,7 @@ export async function preguntarGemini(clave: string, modelo: string, prompt: str
     if (r.status === 429) throw new ErrorIA('Gemini dice que ya has gastado el cupo. Prueba más tarde.');
     if (!r.ok) throw new ErrorIA('Gemini no pudo contestar. Inténtalo otra vez.');
     const texto = textoDeGemini(await r.json());
-    if (!texto) throw new ErrorIA('Gemini no ha devuelto nada.');
+    if (!texto) throw new ErrorIA('Gemini no ha contestado nada. Inténtalo otra vez.');
     return texto;
   } catch (e) {
     if (e instanceof ErrorIA) throw e;

@@ -1,5 +1,6 @@
 // Imágenes sueltas de un vídeo, sacadas en el propio móvil: se reparten por el vídeo y se bajan a JPEG pequeño.
 // Solo salen estas imágenes hacia Jarvis; el vídeo no se sube.
+import { Aviso } from '../ui/aviso';
 export const MAX_IMAGENES = 10;
 export const MIN_IMAGENES = 3;
 export const ANCHO = 480;
@@ -18,7 +19,7 @@ export const cuantas = (duracion: number) => Math.min(MAX_IMAGENES, Math.max(MIN
 const esperar = (v: HTMLVideoElement, evento: 'loadedmetadata' | 'seeked') =>
   new Promise<void>((ok, mal) => {
     const fin = () => { v.removeEventListener(evento, fin); v.removeEventListener('error', fallo); ok(); };
-    const fallo = () => { v.removeEventListener(evento, fin); v.removeEventListener('error', fallo); mal(new Error('No he podido leer ese vídeo.')); };
+    const fallo = () => { v.removeEventListener(evento, fin); v.removeEventListener('error', fallo); mal(new Aviso('No he podido leer ese vídeo.')); };
     v.addEventListener(evento, fin);
     v.addEventListener('error', fallo);
   });
@@ -33,14 +34,14 @@ export async function sacarFotogramas(archivo: File): Promise<string[]> {
   v.src = url;
   try {
     await esperar(v, 'loadedmetadata');
-    if (!v.videoWidth || !Number.isFinite(v.duration)) throw new Error('No he podido leer ese vídeo.');
+    if (!v.videoWidth || !Number.isFinite(v.duration)) throw new Aviso('No he podido leer ese vídeo.');
     const ancho = Math.min(ANCHO, v.videoWidth);
     const alto = Math.round((v.videoHeight * ancho) / v.videoWidth);
     const lienzo = document.createElement('canvas');
     lienzo.width = ancho;
     lienzo.height = alto;
     const ctx = lienzo.getContext('2d');
-    if (!ctx) throw new Error('Este móvil no puede sacar imágenes del vídeo.');
+    if (!ctx) throw new Aviso('Este móvil no puede sacar imágenes del vídeo.');
     const fotos: string[] = [];
     for (const t of instantes(v.duration, cuantas(v.duration))) {
       v.currentTime = t;

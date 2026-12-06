@@ -58,6 +58,13 @@ export function useJugada(total: number, pasoInicial = 0) {
     cambiarVelocidad() {
       setVelocidad((v) => VELOCIDADES[(VELOCIDADES.indexOf(v as (typeof VELOCIDADES)[number]) + 1) % VELOCIDADES.length]);
     },
+    /** Sigue animando desde donde se paró hasta el final (si ya estaba al final, empieza de nuevo). */
+    seguir() {
+      if (t >= total - 1e-6) reproducir(0, total);
+      else setHasta(total);
+    },
+    /** ¿Está parada a mitad de un paso? (entonces «seguir» continúa en vez de empezar). */
+    aMedias: hasta === null && t > 0 && t < total && Math.abs(t - Math.round(t)) > 1e-3,
     /** Deja la jugada quieta donde esté. */
     parar() {
       setHasta(null);

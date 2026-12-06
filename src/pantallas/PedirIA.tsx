@@ -11,6 +11,7 @@ import { nombreRecurso, type Recurso } from '../recursos/recursos';
 import { nuevoId } from '../sistemas/almacen';
 import { leerEspacios } from '../sistemas/espacios';
 import { BorradorEjercicio } from './BorradorEjercicio';
+import { textoDeFallo } from '../ui/aviso';
 
 export function PedirIA({ recurso, borrador, retocar, guardada }: {
   recurso?: Recurso;
@@ -36,7 +37,7 @@ export function PedirIA({ recurso, borrador, retocar, guardada }: {
 
   const fallo = (e: unknown) => {
     if (e instanceof ErrorJarvis && e.reemparejar) { olvidarConexion(); setCon(undefined); }
-    setError(e instanceof Error ? e.message : 'Algo falló. Inténtalo otra vez.');
+    setError(textoDeFallo(e, 'Algo ha fallado. Inténtalo otra vez.'));
     setFase('escribir');
   };
 
@@ -66,7 +67,7 @@ export function PedirIA({ recurso, borrador, retocar, guardada }: {
       const r = await pedirEjercicio(con, c, nuevoId(), recurso, undefined, () => cancelado.current);
       if (cancelado.current) return;
       if (!r.ok) {
-        setError(`Claude no ha podido dibujarlo (${r.motivo}). Puedes probar otra vez o pedir la ficha de solo texto.`);
+        setError('Claude no ha conseguido dibujarlo bien. Puedes probar otra vez o pedir la ficha de solo texto.');
         return setFase('escribir');
       }
       setHecho(r);
@@ -147,7 +148,7 @@ function Conectar({ listo, aviso }: { listo: (c: Conexion) => void; aviso: strin
     try {
       listo(await emparejar(direccion, codigo));
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se pudo conectar.');
+      setError(textoDeFallo(e, 'No se ha podido conectar. Revisa la dirección y el código.'));
       setOcupado(false);
     }
   };

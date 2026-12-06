@@ -35,15 +35,13 @@ export function Rotacion({ e, js, cambiar }: { e: Equipo; js: Jugadora[]; cambia
               {Array.from({ length: reglas.periodos }, (_, q) => {
                 const juega = r[q].includes(j.id);
                 return (
-                  <button
-                    key={q}
-                    role="cell"
+                  <span key={q} role="cell" className="rot-celda"><button
                     className={juega ? 'rot-casilla on' : 'rot-casilla'}
                     aria-pressed={juega}
                     aria-label={`${j.numero ? `Dorsal ${j.numero}` : w.Jugadora}, cuarto ${q + 1}: ${juega ? 'juega' : 'banquillo'}`}
                     disabled={baja && !juega}
                     onClick={() => poner(alternar(r, q, j.id))}
-                  >{juega ? '■' : '□'}</button>
+                  >{juega ? '■' : '□'}</button></span>
                 );
               })}
               <span className={baja ? 'chip pequeno' : m < media * 0.6 ? 'chip pequeno estado-trabajar' : 'chip pequeno estado-fuerte'} role="cell">{baja ? 'lesión' : m}</span>

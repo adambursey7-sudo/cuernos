@@ -1,13 +1,15 @@
 // Biblioteca (opción A de Adam, 30/10): ramas arriba, buscador siempre a la vista, favoritos y los filtros en una hoja.
 // Tres ramas a la vista (Jugadas, Ejercicios, Recursos); Mis ejercicios y Pedir a Claude son botones dentro de Ejercicios.
-import { useState } from 'react';
+import { useDeferredValue, useState } from 'react';
+import { Libro } from '../imprimir/Libro';
 import { useHoja } from '../ui/useHoja';
 import { formatos, todosLosEjercicios, type Filtro } from '../ejercicios/ejercicios';
-import { alternarFavorito, leerFavoritos } from '../favoritos';
+import { alternarFavorito, jugadasFavoritas, leerFavoritos } from '../favoritos';
 import type { Ejercicio as EjercicioIA } from '../recursos/guardarEjercicioIA';
 import type { Cuestionario } from '../recursos/ia';
 import type { Recurso } from '../recursos/recursos';
-import { DIFICULTADES, FAMILIAS, NIVELES, type Dificultad } from '../sistemas/tipos';
+import { DEFENSAS_RIVAL, DIFICULTADES, FAMILIAS, NIVELES, type Dificultad } from '../sistemas/tipos';
+import { ESCUELAS, SITUACIONES } from '../sistemas/enciclopedia/formato';
 import { Chips, Ejercicios } from './Ejercicios';
 import { Sistemas, type FiltroJugadas } from './Sistemas';
 import { VistasEjercicios, type Vista } from './VistasEjercicios';
@@ -38,8 +40,11 @@ export function Biblioteca({ rama, cambiar, abrir, abrirEjercicio, crear, retoca
   // Al cambiar de rama la vista se coloca sola: Recursos enseña sus enlaces y Ejercicios, su lista.
   const elegirRama = (r: Rama) => { if (r === 'recursos') setVista('recursos'); else if (r === 'ejercicios' && vista === 'recursos') setVista('lista'); cambiar(r); };
   const [q, setQ] = useState('');
+  // La lista sigue a la búsqueda sin frenar el teclado: con cientos de jugadas, cada letra ya no espera a repintar la lista.
+  const qLista = useDeferredValue(q);
   const [soloFavoritos, setSoloFavoritos] = useState(false);
   const [hoja, setHoja] = useState(false);
+  const [libro, setLibro] = useState(false);
   const refHoja = useHoja<HTMLDivElement>(hoja, () => setHoja(false));
   const [favoritos, setFavoritos] = useState(leerFavoritos);
   const [jugadas, setJugadas] = useState<FiltroJugadas>({});
@@ -52,6 +57,8 @@ export function Biblioteca({ rama, cambiar, abrir, abrirEjercicio, crear, retoca
   const todos = todosLosEjercicios();
   const sistemas = [...new Map(todos.map((e) => [e.sistema.id, e.sistema.nombre])).entries()].map(([id, nombre]) => ({ id, nombre }));
 
+  const delLibro = jugadasFavoritas(favoritos);
+  if (libro) return <Libro ids={delLibro} nivel={jugadas.nivel ?? 'cadete'} volver={() => setLibro(false)} />;
   return (
     <>
       <header className="cabecera-app">
@@ -74,6 +81,7 @@ export function Biblioteca({ rama, cambiar, abrir, abrirEjercicio, crear, retoca
           <button className={soloFavoritos ? 'boton-filtro on' : 'boton-filtro'} aria-pressed={soloFavoritos} onClick={() => setSoloFavoritos(!soloFavoritos)}>
             Favoritos
           </button>
+          {rama === 'jugadas' && soloFavoritos && delLibro.length > 0 && <button className="boton-filtro" onClick={() => setLibro(true)}>Mi libro</button>}
           <button className={activos ? 'boton-filtro on' : 'boton-filtro'} aria-haspopup="dialog" onClick={() => setHoja(true)}>
             Filtros{activos ? ` · ${activos}` : ''}
           </button>
@@ -81,10 +89,10 @@ export function Biblioteca({ rama, cambiar, abrir, abrirEjercicio, crear, retoca
       </header>
 
       {rama === 'jugadas' ? (
-        <Sistemas abrir={abrir} crear={crear} q={q} soloFavoritos={soloFavoritos} filtro={jugadas} favoritos={favoritos} alternarFavorito={alternar} quitarFiltros={quitarFiltros} />
+        <Sistemas abrir={abrir} crear={crear} q={qLista} soloFavoritos={soloFavoritos} filtro={jugadas} favoritos={favoritos} alternarFavorito={alternar} quitarFiltros={quitarFiltros} />
       ) : (
         <VistasEjercicios rama={rama} cambiarRama={cambiar} vista={vista} cambiar={setVista} enlaceInicial={enlaceInicial} retocar={retocar} lista={
-          <Ejercicios abrir={abrirEjercicio} q={q} soloFavoritos={soloFavoritos} filtro={ejercicios} favoritos={favoritos} alternarFavorito={alternar} quitarFiltros={quitarFiltros} />
+          <Ejercicios abrir={abrirEjercicio} q={qLista} soloFavoritos={soloFavoritos} filtro={ejercicios} favoritos={favoritos} alternarFavorito={alternar} quitarFiltros={quitarFiltros} />
         } />
       )}
 
@@ -98,9 +106,12 @@ export function Biblioteca({ rama, cambiar, abrir, abrirEjercicio, crear, retoca
             {rama === 'jugadas' ? (
               <>
                 <Chips etiqueta="Tipo" todos="Ataque y defensa" opciones={TIPOS} valor={jugadas.tipo} cambiar={(tipo) => setJugadas({ ...jugadas, tipo })} />
+                <Chips etiqueta="Escuela" todos="Todas" opciones={ESCUELAS} valor={jugadas.escuela} cambiar={(escuela) => setJugadas({ ...jugadas, escuela })} />
+                <Chips etiqueta="Situación" todos="Todas" opciones={SITUACIONES} valor={jugadas.situacion} cambiar={(situacion) => setJugadas({ ...jugadas, situacion })} />
                 <Chips etiqueta="Libro de jugadas" todos="Todas" opciones={FAMILIAS} valor={jugadas.familia} cambiar={(familia) => setJugadas({ ...jugadas, familia })} />
                 <Chips etiqueta="Esta semana" todos="Todas" opciones={[{ id: 'si' as const, nombre: 'Solo las de esta semana' }]} valor={jugadas.semana ? 'si' : undefined} cambiar={(v) => setJugadas({ ...jugadas, semana: v === 'si' })} />
                 <Chips etiqueta="Nivel del equipo" todos="Cualquier nivel" opciones={NIVELES} valor={jugadas.nivel} cambiar={(nivel) => setJugadas({ ...jugadas, nivel })} />
+                <Chips etiqueta="Contra qué defensa" todos="Cualquiera" opciones={DEFENSAS_RIVAL} valor={jugadas.defensa} cambiar={(defensa) => setJugadas({ ...jugadas, defensa })} />
                 <Chips etiqueta="Dificultad" todos="Cualquiera" opciones={DIFICULTADES.map((d) => ({ id: String(d.id), nombre: d.nombre }))} valor={jugadas.dificultad ? String(jugadas.dificultad) : undefined} cambiar={(d) => setJugadas({ ...jugadas, dificultad: d ? (Number(d) as Dificultad) : undefined })} />
               </>
             ) : (

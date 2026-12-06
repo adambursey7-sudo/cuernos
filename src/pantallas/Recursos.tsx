@@ -90,7 +90,7 @@ function Nuevo({ enlace: inicial, cancelar, guardar }: { enlace: string; cancela
 
   const enviar = async () => {
     const e = enlace.trim() ? primerEnlace(enlace) : '';
-    if (e === undefined) return setError('Ese enlace no vale. Tiene que empezar por http o https.');
+    if (e === undefined) return setError('Ese enlace no vale. Cópialo entero, con el https:// del principio.');
     if (!e && !titulo.trim() && !nota.trim()) return setError('Escribe un enlace o una nota.');
     setOcupado(true);
     // YouTube da el título con su servicio oficial; si no responde, se queda el que escribas.

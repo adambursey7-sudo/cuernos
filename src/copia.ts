@@ -12,6 +12,9 @@ import { limpiarPorEquipo } from './equipo/porEquipo';
 import { limpiarSesiones, type Sesion } from './sesiones/sesiones';
 import { validarEspacios, type Espacio } from './sistemas/espacios';
 import { limpiarTemporadas, soloDeEquipos, type Temporada } from './temporada/temporada';
+import { Aviso } from './ui/aviso';
+import { limpiarVideos } from './sistemas/videos';
+import type { Clip } from './sistemas/enciclopedia/formato';
 
 // Se queda «cuernos» (nombre antiguo de la app) para que sigan valiendo las copias ya guardadas.
 const MARCA = 'cuernos-copia';
@@ -25,6 +28,8 @@ export interface ExtraCopia {
   porEquipo?: PorEquipo;
   /** Dónde se pone cada ejercicio en la cancha. */
   espacios?: Espacio[];
+  /** Vídeos de YouTube o Vimeo que el entrenador ha pegado en cada jugada (por id de jugada). Solo enlaces, nunca el vídeo. */
+  videos?: Record<string, Clip[]>;
 }
 
 export interface PorEquipo {
@@ -47,15 +52,15 @@ export function armarCopia(mios: Sistema[], colores: Colores, diario?: Diario, t
 const textos = (x: unknown): string[] | undefined => (Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string' && s.length < 200).slice(0, 1000) : undefined);
 
 /** Lee un archivo de copia. Lanza un error con un mensaje para el entrenador si no vale. */
-export function leerCopia(texto: string): { mios: Sistema[]; colores?: Colores; diario?: Diario; temporadas?: Temporada[]; recursos?: Recurso[]; fichas?: Ficha[]; etiquetas?: Etiquetas; reflexiones?: Reflexion[]; sesiones?: Sesion[]; favoritos?: string[]; semana?: string[]; porEquipo?: PorEquipo; espacios?: Espacio[] } {
+export function leerCopia(texto: string): { mios: Sistema[]; colores?: Colores; diario?: Diario; temporadas?: Temporada[]; recursos?: Recurso[]; fichas?: Ficha[]; etiquetas?: Etiquetas; reflexiones?: Reflexion[]; sesiones?: Sesion[]; favoritos?: string[]; semana?: string[]; porEquipo?: PorEquipo; espacios?: Espacio[]; videos?: Record<string, Clip[]> } {
   let datos: unknown;
   try {
     datos = JSON.parse(texto);
   } catch {
-    throw new Error('Ese archivo no es una copia de Horns.');
+    throw new Aviso('Ese archivo no es una copia de Horns.');
   }
-  const d = datos as { app?: string; mios?: unknown; colores?: Colores; diario?: unknown; temporadas?: unknown; recursos?: unknown; fichas?: unknown; etiquetas?: unknown; reflexiones?: unknown; sesiones?: unknown; favoritos?: unknown; semana?: unknown; porEquipo?: { favoritos?: unknown; semana?: unknown }; espacios?: unknown };
-  if (d?.app !== MARCA || !Array.isArray(d.mios)) throw new Error('Ese archivo no es una copia de Horns.');
+  const d = datos as { app?: string; mios?: unknown; colores?: Colores; diario?: unknown; temporadas?: unknown; recursos?: unknown; fichas?: unknown; etiquetas?: unknown; reflexiones?: unknown; sesiones?: unknown; favoritos?: unknown; semana?: unknown; porEquipo?: { favoritos?: unknown; semana?: unknown }; espacios?: unknown; videos?: unknown };
+  if (d?.app !== MARCA || !Array.isArray(d.mios)) throw new Aviso('Ese archivo no es una copia de Horns.');
   const mios = d.mios.filter(esSistemaValido);
   const hex = /^#[0-9a-f]{6}$/i;
   const colores = d.colores && ['principal', 'fondo', 'pista', 'jugadores'].every((k) => hex.test(String(d.colores![k as keyof Colores]))) ? d.colores : undefined;
@@ -69,10 +74,11 @@ export function leerCopia(texto: string): { mios: Sistema[]; colores?: Colores; 
   const reflexiones = d.reflexiones ? limpiarReflexiones(d.reflexiones) : undefined;
   const sesiones = d.sesiones ? limpiarSesiones(d.sesiones) : undefined;
   const espacios = Array.isArray(d.espacios) ? validarEspacios(d.espacios) : undefined;
+  const videos = d.videos ? limpiarVideos(d.videos) : undefined;
   const ids = diario ? new Set(diario.equipos.map((e) => e.id)) : undefined;
   const porEquipo = d.porEquipo ? { favoritos: limpiarPorEquipo(d.porEquipo.favoritos, ids), semana: limpiarPorEquipo(d.porEquipo.semana, ids) } : undefined;
   return {
-    mios, colores, diario, recursos, fichas, etiquetas, espacios, favoritos: textos(d.favoritos), semana: textos(d.semana), porEquipo,
+    mios, colores, diario, recursos, fichas, etiquetas, espacios, videos, favoritos: textos(d.favoritos), semana: textos(d.semana), porEquipo,
     reflexiones: reflexiones && ids ? reflexiones.filter((r) => ids.has(r.equipoId)) : reflexiones,
     sesiones: sesiones && ids ? sesiones.filter((s) => !s.equipoId || ids.has(s.equipoId)) : sesiones,
     temporadas: temporadas && diario ? soloDeEquipos(temporadas, diario.equipos.map((e) => e.id)) : temporadas,

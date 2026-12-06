@@ -457,7 +457,7 @@ export function Temporada({ equipo, jugadoras, fechaInicial, abrirSesion, anotar
         <h3>{nombreMes(mes)}</h3>
         <button className="chip" onClick={() => setMes(sumarMeses(mes, 1))} aria-label="Mes siguiente">›</button>
       </div>
-      <div className="tp-cal" role="grid" aria-label={nombreMes(mes)}>
+      <div className="tp-cal" role="group" aria-label={nombreMes(mes)}>
         {DIAS.map((d) => <span key={d} className="tp-dia-nombre">{d.slice(0, 1).toUpperCase()}</span>)}
         {semanas.flat().map((f, i) => {
           if (!f) return <span key={`h${i}`} />;
@@ -471,8 +471,8 @@ export function Temporada({ equipo, jugadoras, fechaInicial, abrirSesion, anotar
         <button className="secundario" onClick={nuevaFaseEnMes}>＋ Fase</button>
         <button className="secundario" onClick={() => setVista('fijos')}>Entrenos de la semana</button>
         <button className="secundario" onClick={() => setVista('liga')}>Liga y clasificación</button>
-        <button className="secundario" onClick={() => setVista('importar')}>Importar lista o .ics</button>
-        <button className="secundario" onClick={exportar}>Exportar .ics</button>
+        <button className="secundario" onClick={() => setVista('importar')}>Importar calendario o lista</button>
+        <button className="secundario" onClick={exportar}>Pasar al calendario del móvil</button>
         <button className="secundario" onClick={() => setVista('familias')}>Familias y papeles</button>
       </div>
       {dia && <div className="tp-hueco" aria-hidden />}

@@ -125,7 +125,7 @@ export function App() {
     );
   else if (sistema)
     contenido = (
-      <Sistema key={sistema.id} s={sistema} pasoInicial={abierto!.paso} volver={() => setAbierto(null)} editar={(base) => setEdicion({ base: { ...base, lecturasPista: undefined } })} />
+      <Sistema key={sistema.id} s={sistema} pasoInicial={abierto!.paso} volver={() => setAbierto(null)} abrirEjercicio={setEjercicioId} editar={(base) => setEdicion({ base: { ...base, lecturasPista: undefined } })} />
     );
   else if (pestana === 'hoy')
     contenido = (
@@ -186,7 +186,7 @@ export function App() {
   return (
     <div className="app" onTouchStart={tocar} onTouchEnd={soltar}>
       <AvisoVersion />
-      {!enLinea && <p className="sin-red" role="status">Sin conexión: todo sigue funcionando, menos abrir enlaces.</p>}
+      {!enLinea && <p className="sin-red" role="status">Sin conexión: todo sigue funcionando menos abrir enlaces, ver vídeos y pedir fichas a Claude.</p>}
       <main key={pestana === 'equipo' ? pestana : `${pestana}-${activoId}`} className="entra"><Limite><Suspense fallback={<Esqueleto />}>{contenido}</Suspense></Limite></main>
       {partidoId && <Limite><Suspense fallback={<Esqueleto />}><PartidoVivo key={partidoId} eventoId={partidoId} salir={() => setPartidoId(null)} /></Suspense></Limite>}
       {!partidoId && <BarraDirecto abrir={setPartidoId} />}

@@ -8,7 +8,7 @@ const ESCUELA_FEB = 'Conceptos de uso general en los manuales de la Escuela Naci
 
 const PRINCETON_PIVOT: Paso[] = [
       { texto: '1 pasa al 5, que espera en el codo de la zona.', movimientos: [{ tipo: 'pase', de: '1', a: '5' }] },
-      { texto: '1 corta a canasta junto al 5; 2, 3 y 4 se abren para dar espacio.', movimientos: [{ tipo: 'corte', jugador: '1', a: [66, 24], por: [92, 70] }] },
+      { texto: '1 corta a canasta junto al 5; 2, 3 y 4 se abren para dar espacio.', movimientos: [{ tipo: 'corte', jugador: '1', a: [66, 24], por: [98, 66] }] },
       { texto: '5 mira: si 1 llega con ventaja, le pasa; si no, busca a otro que corte o tire.', movimientos: [{ tipo: 'pase', de: '5', a: '1' }] },
 ];
 
@@ -33,7 +33,7 @@ export const SISTEMAS_BIBLIOTECA: Sistema[] = [
     balon: '1',
     pasos: [
       { texto: '5 sube a poner el bloqueo a 1 en el ala, de cara a la línea de fondo.', movimientos: [{ tipo: 'bloqueo', jugador: '5', a: [106, 82] }] },
-      { texto: '1 ataca el bloqueo hacia el centro y mira la ayuda.', movimientos: [{ tipo: 'bote', jugador: '1', a: [90, 62], por: [102, 86] }] },
+      { texto: '1 ataca el bloqueo hacia el centro y mira la ayuda.', movimientos: [{ tipo: 'bote', jugador: '1', a: [90, 62], por: [100, 100] }] },
       { texto: '5 rueda hacia el aro y recibe si le ayudan a 1.', movimientos: [{ tipo: 'corte', jugador: '5', a: [92, 28] }, { tipo: 'pase', de: '1', a: '5' }] },
       { texto: '3 y 4 se mueven según ayude su defensor: 3 queda en la esquina; 4 sube al ala por si hay devolución.', movimientos: [{ tipo: 'corte', jugador: '4', a: [30, 70] }] },
     ],
@@ -166,7 +166,7 @@ export const SISTEMAS_BIBLIOTECA: Sistema[] = [
     pasos: [
       { texto: '1 pasa a 2 y corta hacia el aro.', movimientos: [{ tipo: 'pase', de: '1', a: '2' }, { tipo: 'corte', jugador: '1', a: [78, 30] }] },
       { texto: '2 busca a 5 en el poste; los demás se abren para dar espacio.', movimientos: [{ tipo: 'pase', de: '2', a: '5' }, { tipo: 'corte', jugador: '4', a: [132, 62] }] },
-      { texto: '1 sale al otro lado y recibe de 5 si ayudan.', movimientos: [{ tipo: 'corte', jugador: '1', a: [125, 70], por: [95, 30] }] },
+      { texto: '1 sale al otro lado y recibe de 5 si ayudan.', movimientos: [{ tipo: 'corte', jugador: '1', a: [138, 22], por: [100, 24] }] },
     ],
     lecturas: {
       cadete: 'Pasar al poste y moverse tras el pase; no quedarse mirando.',
@@ -291,7 +291,7 @@ export const SISTEMAS_BIBLIOTECA: Sistema[] = [
     balon: '1',
     pasos: [
       { texto: 'La línea de 2, 3, 4 y 5 espera junto a la zona; 1 saca.', movimientos: [] },
-      { texto: '5 baja a bloquear a 2; 2 sale por el lado débil, 3 y 4 se abren al ala.', movimientos: [{ tipo: 'bloqueo', jugador: '5', a: [64, 24] }, { tipo: 'corte', jugador: '2', a: [108, 40], por: [74, 30] }, { tipo: 'corte', jugador: '3', a: [30, 70] }] },
+      { texto: '5 baja a bloquear a 2; 2 sale por el lado débil, 3 y 4 se abren al ala.', movimientos: [{ tipo: 'bloqueo', jugador: '5', a: [64, 24], por: [76, 44] }, { tipo: 'corte', jugador: '2', a: [108, 40], por: [74, 30] }, { tipo: 'corte', jugador: '3', a: [30, 70] }] },
       { texto: '1 pasa al jugador que quede libre; 4 sube a recibir como opción de seguridad.', movimientos: [{ tipo: 'pase', de: '1', a: '2' }, { tipo: 'corte', jugador: '4', a: [75, 70] }] },
     ],
     lecturas: { infantil: 'Mirar a todos y pasar al primero que se abra.', cadete: 'Leer cómo defienden la línea y elegir el lado libre.' },
@@ -346,7 +346,7 @@ export const SISTEMAS_BIBLIOTECA: Sistema[] = [
     balon: '1',
     pasos: [
       { texto: 'La señal sale de 1: 4 sube a bloquear a 2.', movimientos: [{ tipo: 'bloqueo', jugador: '4', a: [56, 100] }] },
-      { texto: '2 corta por el bloqueo hacia el ala y recibe de 1.', movimientos: [{ tipo: 'corte', jugador: '2', a: [64, 82], por: [58, 98] }, { tipo: 'pase', de: '1', a: '2' }] },
+      { texto: '2 corta por el bloqueo hacia el ala y recibe de 1.', movimientos: [{ tipo: 'corte', jugador: '2', a: [64, 82], por: [56, 92] }, { tipo: 'pase', de: '1', a: '2' }] },
       { texto: '2 tira, o pasa a 5, que se ha abierto hacia el balón.', movimientos: [{ tipo: 'corte', jugador: '5', a: [78, 80] }] },
     ],
     lecturas: { cadete: 'Elegir entre tirar o pasar sin perder segundos.', junior: 'Leer si la defensa cambia y usar la segunda opción.' },
@@ -460,7 +460,7 @@ export const SISTEMAS_BIBLIOTECA: Sistema[] = [
     balon: '1',
     pasos: [
       { texto: '5 sale a mitad de camino hacia el base, con los brazos abiertos.', movimientos: [{ tipo: 'corte', jugador: '5', a: [84, 90] }] },
-      { texto: '1 pasa por encima del bloqueo y se pega al base; 5 frena y vuelve a bajar.', movimientos: [{ tipo: 'corte', jugador: '1', a: [90, 88] }] },
+      { texto: '1 pasa por encima del bloqueo y se pega al base; 5 frena y vuelve a bajar.', movimientos: [{ tipo: 'corte', jugador: '1', a: [90, 88], por: [86, 102] }] },
       { texto: '5 vuelve a la zona y recupera al bloqueador; 3 cierra el pase.', movimientos: [{ tipo: 'corte', jugador: '5', a: [86, 48] }, { tipo: 'corte', jugador: '3', a: [112, 58] }] },
     ],
     lecturas: { junior: 'Salir fuerte, frenar y volver; la comunicación entre los dos es clave.', senior: 'Combinar con ayudas del lado débil.' },
