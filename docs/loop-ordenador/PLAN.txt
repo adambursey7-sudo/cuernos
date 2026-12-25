@@ -39,3 +39,13 @@ LÍMITES
 FUENTES
 hudl.com/blog/basketball-coaching-software · thehoopsgeek.com · fastmodelsports.com · fichas de App Store de Elite Hoops,
 Assistant Coach y TacticalPad · coachesclipboard.net (zonas, 1-2-2, defensas mixtas) · basketballforcoaches.com (3-2 y 1-3-1)
+
+REVISIÓN DEL CÓDIGO Y DE LA SEGURIDAD (25/12/2026)
+Seis fallos encontrados y arreglados, con prueba:
+- Las frases sobre lesiones o salud ya no entran en la pregunta a la IA.
+- Traer la copia del móvil ya no borra los minutos ni el plan del ordenador.
+- Los nombres escritos a mano en la pregunta se cambian por el dorsal.
+- También se reconocen los nombres escritos sin tildes.
+- Deshacer avisa antes si hay cambios hechos después de cargar la copia.
+- En un ordenador vacío ya no se pierden el aviso ni el botón de deshacer.
+Comprobado al final: 576 pruebas y los dos recorridos completos, sin fallos.
