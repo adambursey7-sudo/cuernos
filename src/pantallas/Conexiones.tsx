@@ -1,6 +1,7 @@
 // Conexiones y exportaciones (loop Herramienta diaria, tramo 5). Una pantalla en Más con tarjetas: la IA (Jarvis o clave de Gemini,
 // todo opcional y solo en este móvil), mensajes para las familias con dorsales, y exportar a CSV, PDF y calendario.
 import { useEffect, useRef, useState } from 'react';
+import { PreguntarIA } from './PreguntarIA';
 import { claveValida, enmascarar, guardarConexiones, leerConexiones, MODELO_GEMINI, type Conexiones as Ajustes, type Proveedor } from '../conexiones/ajustes';
 import { ErrorIA, preguntar, proveedorActivo } from '../conexiones/ia';
 import { limpiarMensaje, nombresQueColan, prepararEnvio, promptFamilias } from '../conexiones/redactar';
@@ -115,6 +116,8 @@ export function Conexiones({ volver }: { volver: () => void }) {
           </>
         )}
       </div>
+
+      {equipo && <PreguntarIA key={quien ?? 'nadie'} equipo={equipo} />}
 
       <div className="bloque-equipo">
         <h2 className="sub">Mensaje para las familias</h2>

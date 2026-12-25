@@ -5,6 +5,7 @@ import { diaSemana, diasEntre, esFecha, esHora, sumarDias } from './fechas';
 import { limpiarInforme, type InformeRival } from './rival';
 import { limpiarDirecto, type Directo } from './directo';
 import { limpiarVivo, type Vivo } from '../partido/vivo';
+import { limpiarMinutos } from '../estadistica/minutosTemporada';
 import { limpiarViaje, type Viaje } from '../viajes/viaje';
 import { limpiarDisponibilidad, sinRespuestas, type Disponibilidad } from '../disponibilidad/disponibilidad';
 
@@ -70,6 +71,8 @@ export interface Evento {
   directo?: Directo;
   /** Partido en directo: reloj, cuarto, en pista, minutos y cronología (solo ids de jugadora). */
   vivo?: Vivo;
+  /** Minutos por jugadora escritos a mano (partidos que no se llevaron en directo). */
+  minutos?: Record<string, number>;
 }
 
 export interface EntrenoFijo {
@@ -185,6 +188,7 @@ function limpiaEvento(e: unknown): Evento | null {
     ...(x.tipo === 'partido' && txt(x.plan) && x.plan.trim() ? { plan: x.plan.slice(0, 600) } : {}),
     ...(x.tipo === 'partido' && limpiarDirecto(x.directo) ? { directo: limpiarDirecto(x.directo) } : {}),
     ...(x.tipo === 'partido' && limpiarVivo(x.vivo) ? { vivo: limpiarVivo(x.vivo) } : {}),
+    ...(x.tipo === 'partido' && limpiarMinutos(x.minutos) ? { minutos: limpiarMinutos(x.minutos) } : {}),
     ...listaTexto('bien', x.bien), ...listaTexto('mal', x.mal), ...listaTexto('mirar', x.mirar), ...listaTexto('pasadas', x.pasadas),
     ...(x.tipo === 'partido' ? convocatoriaLimpia(x.convocados, x.quinteto) : {}),
   };
@@ -297,6 +301,13 @@ const porId = <T extends { id: string }>(actual: T[], copia: T[]): T[] => {
   return [...actual.filter((x) => !ids.has(x.id)), ...copia];
 };
 
+/** Los mismos partidos en los dos sitios se juntan dato a dato: manda la copia, pero lo que solo se apuntó aquí (minutos, plan…) no se pierde. */
+const juntarEventos = (actual: Evento[], copia: Evento[]): Evento[] =>
+  porId(actual, copia.map((c) => {
+    const a = actual.find((x) => x.id === c.id);
+    return a ? { ...a, ...c, ...(a.minutos || c.minutos ? { minutos: { ...a.minutos, ...c.minutos } } : {}) } : c;
+  }));
+
 const etiquetasCerradas = (t: Temporada) => (t.anteriores ?? []).map((x) => x.etiqueta).sort().join('|');
 const unirListas = (a: string[] = [], b: string[] = []) => [...new Set([...a, ...b])];
 
@@ -317,7 +328,7 @@ export const juntarTemporadas = (actual: Temporada[], copia: Temporada[]): Tempo
       const asistencia = Object.fromEntries(claves(a.asistencia, c.asistencia).map((k) => [k, unirListas(a.asistencia?.[k], c.asistencia?.[k])]));
       return {
         ...c,
-        eventos: porId(a.eventos, c.eventos),
+        eventos: juntarEventos(a.eventos, c.eventos),
         excepciones: { ...a.excepciones, ...c.excepciones },
         asistencia,
         ...(Object.keys(disponibilidad).length ? { disponibilidad } : {}),

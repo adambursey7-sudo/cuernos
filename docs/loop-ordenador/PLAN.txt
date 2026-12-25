@@ -1,0 +1,51 @@
+HORNS PARA EL ORDENADOR - plan de trabajo (25/12/2026)
+Rama: loop/ordenador. Carpeta: C:\dev\baloncesto-t-ordenador. Sin unir a main y sin publicar.
+
+QUÉ HACEN OTRAS APLICACIONES
+- Hudl/FastDraw y FastModel: pizarra en el navegador, biblioteca enorme e informes del rival para el equipo.
+- The Hoops Geek: funciona en ordenador y móvil con la misma cuenta; planificador de entrenos y tabla de rotación con los minutos.
+- Elite Hoops: jugadas, entrenos, mapas de tiro, informes del rival, enlaces para compartir y un ayudante de IA para montar entrenos.
+- Assistant Coach: equipos, partidos, estadística, asistencia y copia entre dispositivos.
+- TacticalPad: varias pizarras y archivos en Google Drive, Dropbox u OneDrive.
+Horns ya tenía casi todo eso. Le faltaba: pantalla de ordenador, guía por tipo de zona, minutos de toda la temporada
+y pasar los datos del móvil al ordenador con comodidad.
+
+HECHO
+1. Pantalla de ordenador (ventanas de 1000 px o más): menú a la izquierda, secciones a lo ancho y Hoy con partidos, minutos,
+   próximo partido, datos del móvil e IA. El móvil sigue igual.
+2. Contra zona (Biblioteca > Zonas): 2-3, 3-2, 1-3-1, 1-2-2, 2-1-2, match-up, caja y uno, triángulo y dos. Huecos dibujados,
+   colocación, qué hacer, qué evitar, jugadas enlazadas y botón para añadirlo al plan del próximo partido.
+3. Minutos (Equipo > Minutos, y en Hoy en el ordenador): total, media, parte del tiempo, partidos y veces de inicio. Los del
+   directo salen solos; los demás se escriben. Se baja para Excel (solo dorsales) y se imprime.
+4. Móvil y ordenador: se elige una vez la carpeta de la nube y Horns avisa si hay copia nueva. Se puede deshacer la carga.
+5. IA: pregunta sobre el equipo con Gemini o Jarvis, o se copia para ChatGPT, Claude u otra. Se ve antes de enviar; sin nombres.
+
+SIGUIENTE, EN ORDEN
+A. Que móvil y ordenador se pongan al día solos. Necesita cuenta de Google (Adam crea el identificador en Google Cloud) y
+   decidir si los nombres de menores pueden ir a su Drive privado. Falta también resolver borrados y cambios en los dos lados.
+B. Jugadas propias contra 1-2-2 y contra triángulo y dos (hoy se enlaza la más parecida). Las valida Adam.
+C. Informe del rival a pantalla completa en el ordenador, con sus defensas enlazadas a Contra zona.
+D. Planificador de la semana arrastrando ejercicios en el ordenador.
+E. Editor de jugadas a dos columnas, con teclado.
+
+POR REVISAR POR ADAM
+- 2-1-2 y match-up: las fuentes leídas no las explican; los huecos y consejos son criterio propio (marcado en la app).
+- Los puntos dibujados en la pista son orientativos en todas.
+
+LÍMITES
+- Recordar la carpeta solo va en Chrome y Edge. En los demás se carga el archivo a mano.
+- Al traer una copia, si se cambió lo mismo en los dos sitios gana la copia; lo borrado en un lado no se borra en el otro.
+
+FUENTES
+hudl.com/blog/basketball-coaching-software · thehoopsgeek.com · fastmodelsports.com · fichas de App Store de Elite Hoops,
+Assistant Coach y TacticalPad · coachesclipboard.net (zonas, 1-2-2, defensas mixtas) · basketballforcoaches.com (3-2 y 1-3-1)
+
+REVISIÓN DEL CÓDIGO Y DE LA SEGURIDAD (25/12/2026)
+Seis fallos encontrados y arreglados, con prueba:
+- Las frases sobre lesiones o salud ya no entran en la pregunta a la IA.
+- Traer la copia del móvil ya no borra los minutos ni el plan del ordenador.
+- Los nombres escritos a mano en la pregunta se cambian por el dorsal.
+- También se reconocen los nombres escritos sin tildes.
+- Deshacer avisa antes si hay cambios hechos después de cargar la copia.
+- En un ordenador vacío ya no se pierden el aviso ni el botón de deshacer.
+Comprobado al final: 576 pruebas y los dos recorridos completos, sin fallos.

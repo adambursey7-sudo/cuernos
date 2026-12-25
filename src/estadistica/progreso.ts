@@ -2,6 +2,7 @@
 // récords y rachas de asistencia. Todo se calcula en el móvil con lo que ya hay en la temporada; no se guarda nada nuevo.
 import { diasEntre, lunesDe, sumarDias } from '../temporada/fechas';
 import type { Evento, Temporada } from '../temporada/temporada';
+import { segundosDe } from './minutosTemporada';
 import type { Vivo } from '../partido/vivo';
 import { asistenciaSemana, jugados, type Marca } from './resumen';
 
@@ -76,7 +77,7 @@ export interface PartidoJugadora {
 export function partidosDe(t: Pick<Temporada, 'eventos'> | undefined, id: string): PartidoJugadora[] {
   return jugados(t).flatMap(({ evento: e }) => {
     const l = e.directo?.[id];
-    const seg = e.vivo?.min[id] ?? 0;
+    const seg = segundosDe(e, id);
     const suyas = (e.vivo?.cronologia ?? []).filter((j) => j.j === id);
     if (!l && !seg && !suyas.length) return [];
     return [{

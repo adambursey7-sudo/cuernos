@@ -2,6 +2,7 @@
 // ni nombres ni lesiones. El .ics ya lo genera temporada/ics.
 import { boxScore } from '../partido/vivo';
 import { masMenos, valoracion } from '../estadistica/avanzada';
+import type { FilaMinutos, PartidoMinutos } from '../estadistica/minutosTemporada';
 import type { Evento } from '../temporada/temporada';
 
 /** Una celda segura: entre comillas si hace falta y sin que una hoja de cálculo la tome por fórmula. */
@@ -40,6 +41,14 @@ export function csvEstadistica(e: Evento, dorsales: Dorsales): string {
 /** Plantilla por dorsal: sin nombres y sin salud. */
 export function csvPlantilla(js: { numero: string; posicion: string; rol?: string }[]): string {
   return csv([['Dorsal', 'Posición', 'Rol'], ...[...js].sort((a, b) => Number(a.numero) - Number(b.numero)).map((j) => [j.numero, j.posicion, j.rol])]);
+}
+
+/** Minutos de la temporada: una fila por dorsal y una columna por partido. */
+export function csvMinutos(partidos: PartidoMinutos[], filas: FilaMinutos[], dorsales: Dorsales): string {
+  return csv([
+    ['Dorsal', 'Total', 'Media', '% del tiempo', 'Partidos', 'De inicio', ...partidos.map(({ evento: e }) => `${e.fecha} ${e.titulo || 'Sin rival'}`)],
+    ...filas.map((f) => [dorsales[f.id] || '–', f.total, String(f.media).replace('.', ','), f.pct ?? '', f.partidos, f.titular, ...f.celdas.map((c) => c ?? '')]),
+  ]);
 }
 
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
