@@ -3,21 +3,9 @@ import { cerrarSesion, usuarioActual } from '../Acceso';
 import { introActiva, ponerIntroActiva } from '../Intro';
 import { EspaciosCancha } from './EspaciosCancha';
 import { Pista } from '../pizarra/Pista';
-import { guardarDiario, juntarDiario, leerDiario } from '../diario/diario';
 import { anotarCopia } from '../copiaFecha';
-import { armarCopia, juntar, juntarPorId, leerCopia, unirTextos } from '../copia';
-import { guardarFavoritos, leerFavoritos } from '../favoritos';
-import { guardarLista, leerLista, listasPropias } from '../equipo/porEquipo';
-import { guardarSesiones, juntarSesiones, leerSesiones } from '../sesiones/sesiones';
-import { guardarSemana, leerSemana } from '../sistemas/libro';
-import { guardarReflexiones, juntarReflexiones, leerReflexiones } from '../diario/reflexion';
-import { guardarEtiquetas, leerEtiquetas } from '../habilidades/habilidades';
-import { guardarFichas, juntarFichas, leerFichas } from '../recursos/fichas';
-import { guardarRecursos, juntarRecursos, leerRecursos } from '../recursos/recursos';
-import { guardarTemporadas, juntarTemporadas, leerTemporadas } from '../temporada/temporada';
-import { guardarTodosMios, leerMios } from '../sistemas/almacen';
-import { guardarEspacios, leerEspacios } from '../sistemas/espacios';
-import { guardarTodosMisVideos, juntarVideos, todosMisVideos } from '../sistemas/videos';
+import { leerCopia } from '../copia';
+import { reunirCopia, volcarCopia } from '../copiaTodo';
 import { SISTEMAS } from '../sistemas/datos';
 import { aplicarLectura, ESCALAS, leerLectura, NOMBRES_LETRA, type Letra } from '../preferencias';
 import { aplicarColores, ASPECTOS, guardarAspecto, leerAspecto, leerColores, NOMBRES_COLOR, PALETAS, type Colores } from '../temas';
@@ -40,13 +28,9 @@ export function Ajustes({ abrirBandeja, abrirConexiones }: { abrirBandeja: () =>
   };
 
   const descargar = async () => {
-    const mios = leerMios();
     const nombre = `horns-copia-${new Date().toISOString().slice(0, 10)}.json`;
-    const sesiones = leerSesiones();
-    const archivo = new File([armarCopia(mios, c, leerDiario(), leerTemporadas(), leerRecursos(), leerFichas(), false, leerEtiquetas(), leerReflexiones(), { sesiones, espacios: leerEspacios(), videos: todosMisVideos(), favoritos: leerFavoritos(), semana: leerSemana(), porEquipo: { favoritos: listasPropias('favoritos'), semana: listasPropias('semana') } })], nombre, { type: 'application/json' });
-    const njug = leerDiario().jugadoras.length;
-    const nequ = leerDiario().equipos.length;
-    const resumen = `${nequ} ${nequ === 1 ? 'equipo' : 'equipos'}, ${njug} ${njug === 1 ? 'jugador o jugadora' : 'jugadores y jugadoras'}, ${sesiones.length} ${sesiones.length === 1 ? 'sesión' : 'sesiones'}, ${mios.length} ${mios.length === 1 ? 'jugada' : 'jugadas'} y tus colores`;
+    const { texto, resumen } = reunirCopia();
+    const archivo = new File([texto], nombre, { type: 'application/json' });
     // En el móvil se abre el menú de compartir (Drive, Archivos, AirDrop…); si no hay, se descarga.
     if (navigator.canShare?.({ files: [archivo] })) {
       try {
@@ -78,38 +62,7 @@ export function Ajustes({ abrirBandeja, abrirConexiones }: { abrirBandeja: () =>
       return;
     }
     if (copia.colores) poner(copia.colores);
-    // Cada trozo se guarda por separado: si uno falla, se dice qué entró y qué no.
-    const pasos: [string, () => boolean][] = [
-      ['las jugadas', () => { guardarTodosMios(juntar(leerMios(), copia.mios)); return true; }],
-      ['la plantilla', () => !copia.diario || guardarDiario(juntarDiario(leerDiario(), copia.diario))],
-      ['la temporada', () => !copia.temporadas || guardarTemporadas(juntarTemporadas(leerTemporadas(), copia.temporadas))],
-      ['los recursos', () => !copia.recursos || guardarRecursos(juntarRecursos(leerRecursos(), copia.recursos))],
-      ['las fichas', () => !copia.fichas || guardarFichas(juntarFichas(leerFichas(), copia.fichas))],
-      ['las etiquetas', () => !copia.etiquetas || guardarEtiquetas({ ...leerEtiquetas(), ...copia.etiquetas })],
-      ['el diario', () => !copia.reflexiones || guardarReflexiones(juntarReflexiones(leerReflexiones(), copia.reflexiones))],
-      ['las sesiones', () => !copia.sesiones || guardarSesiones(juntarSesiones(leerSesiones(), copia.sesiones))],
-      ['los espacios de la cancha', () => !copia.espacios || guardarEspacios(juntarPorId(leerEspacios(), copia.espacios))],
-      ['los vídeos pegados', () => { if (copia.videos) guardarTodosMisVideos(juntarVideos(todosMisVideos(), copia.videos)); return true; }],
-      ['los favoritos', () => !copia.favoritos || guardarFavoritos(unirTextos(leerFavoritos(), copia.favoritos))],
-      ['el libro de la semana', () => !copia.semana || guardarSemana(unirTextos(leerSemana(), copia.semana))],
-      ['lo de cada equipo', () => {
-        for (const lista of ['favoritos', 'semana'] as const)
-          for (const [id, valor] of Object.entries(copia.porEquipo?.[lista] ?? {})) guardarLista(lista, unirTextos(leerLista(lista, id), valor), id);
-        return true;
-      }],
-    ];
-    const hechos: string[] = [];
-    for (const [nombre, paso] of pasos) {
-      let bien = false;
-      try { bien = paso(); } catch { /* cuenta como fallo */ }
-      if (!bien) {
-        setAviso(`Se cargó a medias. No pude guardar ${nombre}: libera espacio en el móvil y vuelve a cargar la copia.${hechos.length ? ` Sí entraron: ${hechos.join(', ')}.` : ''}`);
-        return;
-      }
-      hechos.push(nombre);
-    }
-    const equiposCopia = copia.diario?.equipos.length ?? 0;
-    setAviso(`Copia cargada: ${copia.mios.length} ${copia.mios.length === 1 ? 'jugada' : 'jugadas'}${copia.diario ? `, ${equiposCopia} ${equiposCopia === 1 ? 'equipo' : 'equipos'} con ${copia.diario.jugadoras.length} jugadores y jugadoras` : ''}${copia.sesiones?.length ? `, ${copia.sesiones.length} ${copia.sesiones.length === 1 ? 'sesión' : 'sesiones'}` : ''}${copia.colores ? ' y los colores' : ''}.`);
+    setAviso(volcarCopia(copia).aviso);
   };
 
   if (verEspacios)

@@ -1,5 +1,5 @@
 // Biblioteca (opción A de Adam, 30/10): ramas arriba, buscador siempre a la vista, favoritos y los filtros en una hoja.
-// Tres ramas a la vista (Jugadas, Ejercicios, Recursos); Mis ejercicios y Pedir a Claude son botones dentro de Ejercicios.
+// Cuatro ramas a la vista (Jugadas, Zonas, Ejercicios, Recursos); Mis ejercicios y Pedir a Claude son botones dentro de Ejercicios.
 import { useDeferredValue, useState } from 'react';
 import { Libro } from '../imprimir/Libro';
 import { useHoja } from '../ui/useHoja';
@@ -10,14 +10,16 @@ import type { Cuestionario } from '../recursos/ia';
 import type { Recurso } from '../recursos/recursos';
 import { DEFENSAS_RIVAL, DIFICULTADES, FAMILIAS, NIVELES, type Dificultad } from '../sistemas/tipos';
 import { ESCUELAS, SITUACIONES } from '../sistemas/enciclopedia/formato';
+import { ContraZona } from './ContraZona';
 import { Chips, Ejercicios } from './Ejercicios';
 import { Sistemas, type FiltroJugadas } from './Sistemas';
 import { VistasEjercicios, type Vista } from './VistasEjercicios';
 
-export type Rama = 'jugadas' | 'ejercicios' | 'recursos';
+export type Rama = 'jugadas' | 'zonas' | 'ejercicios' | 'recursos';
 
 const RAMAS: { id: Rama; nombre: string }[] = [
   { id: 'jugadas', nombre: 'Jugadas' },
+  { id: 'zonas', nombre: 'Zonas' },
   { id: 'ejercicios', nombre: 'Ejercicios' },
   { id: 'recursos', nombre: 'Recursos' },
 ];
@@ -88,7 +90,7 @@ export function Biblioteca({ rama, cambiar, abrir, abrirEjercicio, crear, retoca
         </div>}
       </header>
 
-      {rama === 'jugadas' ? (
+      {rama === 'zonas' ? <ContraZona abrir={abrir} /> : rama === 'jugadas' ? (
         <Sistemas abrir={abrir} crear={crear} q={qLista} soloFavoritos={soloFavoritos} filtro={jugadas} favoritos={favoritos} alternarFavorito={alternar} quitarFiltros={quitarFiltros} />
       ) : (
         <VistasEjercicios rama={rama} cambiarRama={cambiar} vista={vista} cambiar={setVista} enlaceInicial={enlaceInicial} retocar={retocar} lista={

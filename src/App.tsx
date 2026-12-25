@@ -7,6 +7,7 @@ import { Biblioteca, type Rama } from './pantallas/Biblioteca';
 import { Ejercicio } from './pantallas/Ejercicio';
 import { Esqueleto } from './ui/Vacio';
 import { Limite } from './ui/Limite';
+import { useOrdenador } from './ui/useOrdenador';
 import { alPedirPartido } from './partido/abrir';
 import { BarraDirecto } from './partido/BarraDirecto';
 const PartidoVivo = lazy(() => import('./partido/PartidoVivo').then((m) => ({ default: m.PartidoVivo })));
@@ -29,6 +30,7 @@ const Editor = lazy(() => import('./editor/Editor').then((m) => ({ default: m.Ed
 const Bandeja = lazy(() => import('./pantallas/Bandeja').then((m) => ({ default: m.Bandeja })));
 const Conexiones = lazy(() => import('./pantallas/Conexiones').then((m) => ({ default: m.Conexiones })));
 const Ajustes = lazy(() => import('./pantallas/Ajustes').then((m) => ({ default: m.Ajustes })));
+const Despacho = lazy(() => import('./pantallas/Despacho').then((m) => ({ default: m.Despacho })));
 const Equipo = lazy(() => import('./pantallas/Equipo').then((m) => ({ default: m.Equipo })));
 
 // Menú de abajo (opción A de Adam, 30/10): cinco apartados iguales.
@@ -62,6 +64,7 @@ export function App() {
   const [entrante, setEntrante] = useState<{ enlace: string } | undefined>(() => { const e = enlacePendiente(); return e ? { enlace: e } : undefined; });
   const enlaceVisto = useRef(entrante?.enlace);
   const [vez, setVez] = useState(0);
+  const ordenador = useOrdenador();
   const [bandeja, setBandeja] = useState(false);
   const [conexiones, setConexiones] = useState(false);
   const [pestana, setPestana] = useState<Pestana>(entrante ? 'biblioteca' : 'hoy');
@@ -131,7 +134,8 @@ export function App() {
     contenido = (
       <>
         <header className="cabecera-app"><Marca className="marca-cabecera" /><SelectorEquipo equipos={equipos} activo={equipoActivo(equipos, activoId)?.id ?? ''} elegir={elegirEquipo} /></header>
-        <Inicio empezarHoy={empezarHoy} verDia={verDia} abrirSesion={abrirSesion} verSesiones={() => { setSesionId(null); setPestana('sesiones'); }} irAEquipo={() => setPestana('equipo')} abrir={abrir} abrirEjercicio={setEjercicioId} crear={() => setEdicion({})} verTodas={() => irABiblioteca('jugadas')} verEjercicios={() => irABiblioteca('ejercicios')} verRecursos={() => irABiblioteca('recursos')} />
+        {ordenador ? <Despacho key={vez} verDia={verDia} abrirSesion={abrirSesion} irAEquipo={() => setPestana('equipo')} verZonas={() => irABiblioteca('zonas')} crear={() => setEdicion({})} verSesiones={() => { setSesionId(null); setPestana('sesiones'); }} conectar={() => { setConexiones(true); setPestana('mas'); }} recargar={() => setActivoId(equipoActivo(leerDiario().equipos, leerActivoId())?.id ?? '')} /> :
+        <Inicio empezarHoy={empezarHoy} verDia={verDia} abrirSesion={abrirSesion} verSesiones={() => { setSesionId(null); setPestana('sesiones'); }} irAEquipo={() => setPestana('equipo')} abrir={abrir} abrirEjercicio={setEjercicioId} crear={() => setEdicion({})} verTodas={() => irABiblioteca('jugadas')} verEjercicios={() => irABiblioteca('ejercicios')} verRecursos={() => irABiblioteca('recursos')} />}
       </>
     );
   else contenido = <Biblioteca rama={rama} cambiar={setRama} abrir={abrir} abrirEjercicio={setEjercicioId} crear={() => setEdicion({})} retocar={(e, c, r) => setEdicion({ base: e.sistema, ficha: fichaDeEjercicio(e, c, r) })} enlaceInicial={entrante?.enlace} key={vez} />;
@@ -158,6 +162,10 @@ export function App() {
     window.addEventListener('popstate', mirar);
     return () => { document.removeEventListener('visibilitychange', mirar); window.removeEventListener('pageshow', mirar); window.removeEventListener('popstate', mirar); window.removeEventListener(EVENTO_OLVIDADO, olvidado); };
   }, []);
+
+  // Cada sección empieza por arriba (en el ordenador las páginas son largas); al volver de una jugada no se mueve.
+  useEffect(() => { window.scrollTo(0, 0); }, [pestana, rama]);
+  useEffect(() => { if (abierto) window.scrollTo(0, 0); }, [abierto?.id]);
 
   // El partido en directo se abre encima de todo desde Inicio o desde la hoja de un día.
   const [partidoId, setPartidoId] = useState<string | null>(null);
@@ -187,7 +195,7 @@ export function App() {
     <div className="app" onTouchStart={tocar} onTouchEnd={soltar}>
       <AvisoVersion />
       {!enLinea && <p className="sin-red" role="status">Sin conexión: todo sigue funcionando menos abrir enlaces, ver vídeos y pedir fichas a Claude.</p>}
-      <main key={pestana === 'equipo' ? pestana : `${pestana}-${activoId}`} className="entra"><Limite><Suspense fallback={<Esqueleto />}>{contenido}</Suspense></Limite></main>
+      <main key={pestana === 'equipo' || (ordenador && pestana === 'hoy') ? pestana : `${pestana}-${activoId}`} className="entra"><Limite><Suspense fallback={<Esqueleto />}>{contenido}</Suspense></Limite></main>
       {partidoId && <Limite><Suspense fallback={<Esqueleto />}><PartidoVivo key={partidoId} eventoId={partidoId} salir={() => setPartidoId(null)} /></Suspense></Limite>}
       {!partidoId && <BarraDirecto abrir={setPartidoId} />}
       <nav className="pestanas" aria-label="Secciones">

@@ -938,7 +938,7 @@ select:focus-visible, textarea:focus-visible, summary:focus-visible, [tabindex]:
 /* ===== Extras (loop Pro, tramo 10): resumen semanal y pantalla de pista ===== */
 .semana-pasada { display: grid; gap: var(--e2); padding: var(--e3) var(--e4); border-radius: var(--r-md); background: var(--superficie); border: 1px solid var(--borde); box-shadow: var(--sombra-1); }
 .semana-pasada .rotulo { font: 800 0.7rem/1 var(--display); text-transform: uppercase; letter-spacing: 0.08em; color: var(--tenue); }
-.semana-pasada p { margin: 0; display: grid; gap: 4px; }
+.semana-pasada p { margin: 0; }
 .semana-pasada .linea-partido { display: flex; align-items: center; gap: 8px; }
 .semana-pasada .linea-partido i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 900 0.8rem/1 var(--display); font-style: normal; background: var(--tenue); color: #fff; }
 .semana-pasada .linea-partido i.G { background: var(--ok); color: #0c2a16; } .semana-pasada .linea-partido i.P { background: var(--defensa); }
@@ -1079,4 +1079,67 @@ button.principal.ancho { font-size: 1rem; }
   .sistema-juego { position: sticky; top: 12px; }
   /* la pizarra cabe entera con la cabecera y los botones a la vista, sin tener que bajar */
   .sistema-juego .pizarra { width: 100%; max-width: max(340px, calc(100vh - 400px)); justify-self: center; }
+}
+
+/* ===== Contra zona ===== */
+.ramas button { padding-inline: 2px; min-width: 0; font-size: clamp(0.72rem, 3.6vw, 0.95rem); }
+.pista-zona .hueco { fill: color-mix(in srgb, var(--ok) 45%, transparent); stroke: var(--ok); stroke-width: 1.2; stroke-dasharray: 3 2; }
+.pista-zona .jugador circle { stroke-width: 1; }
+.cz-cuerpo, .cz-pista, .cz-texto { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.cz-pista .chip { justify-self: start; min-height: var(--toque); }
+.cz-texto p, .cz-texto ul { margin: 0; max-width: 62ch; }
+.cz-texto ul { padding-left: 1.1em; display: grid; gap: 6px; }
+.cz-leyenda { margin: 0; }
+.cz-hueco { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; background: color-mix(in srgb, var(--ok) 45%, transparent); border: 1.5px dashed var(--ok); }
+.cz-x { color: var(--defensa); }
+.contra-zona a { color: inherit; }
+
+/* ===== Minutos de la temporada ===== */
+.minutos-temporada { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.mt-marco { overflow-x: auto; border-radius: var(--r-sm); border: 1px solid var(--borde); }
+.mt-tabla { border-collapse: separate; border-spacing: 0; width: 100%; font-variant-numeric: tabular-nums; }
+.mt-tabla th, .mt-tabla td { padding: 6px 8px; border-bottom: 1px solid var(--borde); text-align: center; font-size: 0.9rem; font-weight: 400; white-space: nowrap; }
+.mt-tabla thead th { font-weight: 700; font-size: 0.8rem; vertical-align: bottom; }
+.mt-tabla .mt-quien { position: sticky; left: 0; z-index: 1; background: var(--superficie); text-align: left; max-width: 38vw; overflow: hidden; text-overflow: ellipsis; }
+.mt-tabla small { display: block; color: var(--tenue); font-size: 0.72rem; max-width: 92px; overflow: hidden; text-overflow: ellipsis; margin-inline: auto; }
+.mt-tabla .mt-poco, .mt-tabla .mt-poco small { color: var(--aviso-texto, var(--aviso)); font-weight: 700; }
+.mt-tabla input { width: 52px; min-height: var(--toque); text-align: center; font: inherit; color: var(--texto); background: transparent; border: 1.5px solid var(--borde); border-radius: 8px; }
+.mt-tabla tfoot td, .mt-tabla tfoot th { font-weight: 700; border-bottom: none; }
+
+.carpeta-movil.encima { outline: 3px dashed var(--principal); outline-offset: -3px; }
+.carpeta-movil > p { margin: 0; }
+.preguntar-ia .chip { flex: 0 1 auto; max-width: 100%; white-space: normal; text-align: left; border-radius: 18px; min-height: var(--toque); }
+.respuesta-ia { white-space: pre-wrap; padding: 12px; border-radius: var(--r-sm); background: var(--fondo); border-left: 4px solid var(--principal); -webkit-user-select: text; user-select: text; }
+
+/* ===== Ordenador (mismo ancho que ui/useOrdenador.ts): menú a la izquierda y pantallas a lo ancho ===== */
+@media (min-width: 1000px) {
+  .app { display: grid; grid-template-columns: 208px minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; align-items: start; min-height: 100vh; }
+  .app > * { grid-column: 2; }
+  .app > main { max-width: none; }
+  .app > .pestanas { grid-column: 1; grid-row: 1 / -1; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 4px; padding: 24px 12px; border-top: none; border-right: 1px solid var(--superficie); }
+  .app > .pestanas button { display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding: 4px 10px; min-height: 52px; border-radius: var(--r-sm); text-align: left; }
+  .app > .pestanas button:hover { background: var(--superficie); }
+  .app > .pestanas .rotulo-pestana { font-size: 1rem; }
+  .app .cabecera-app { max-width: 1280px; margin-inline: auto; padding-inline: 28px; }
+  .app .pantalla { width: 100%; max-width: 820px; margin-inline: auto; padding-inline: 28px; }
+  .app .pantalla.ancha, .app .pantalla:has(> .grupo-jugadas), .app .pantalla.sistema { max-width: 1280px; }
+  .app .ramas { max-width: 640px; }
+  .app .ramas button { font-size: 0.95rem; }
+  .app .grupo-jugadas > .lista, .en-columnas { align-items: start; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
+  .cz-cuerpo { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px; }
+  .app .despacho { grid-template-columns: 360px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .de-lado, .de-centro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .de-dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; }
+  .de-partidos { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .de-partidos th, .de-partidos td { padding: 8px 6px; text-align: left; border-bottom: 1px solid var(--borde); font-size: 0.92rem; }
+  .de-partidos thead th { color: var(--tenue); font-size: 0.8rem; }
+  .de-partidos td:last-child { text-align: right; white-space: nowrap; }
+  .de-marca { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--tenue); color: var(--fondo); font-size: 0.8rem; }
+  .de-marca.G { background: var(--ok); color: #0c2a16; } .de-marca.P { background: var(--defensa); color: #fff; }
+  .mt-tabla .mt-quien { max-width: 190px; }
+  .mt-tabla input { min-height: 34px; }
+}
+@media print {
+  .pestanas, .cabecera-app, .minutos-temporada .copia { display: none; }
+  .mt-marco { overflow: visible; }
 }

@@ -92,9 +92,13 @@ export function leerTabla(texto: string): FilaBox[] {
 
 const escapar = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+const VOCALES: Record<string, string> = { a: 'aáàäâã', e: 'eéèëê', i: 'iíìïî', o: 'oóòöôõ', u: 'uúùüû', n: 'nñ', c: 'cç' };
+/** Un nombre como patrón que lo encuentra con o sin tildes («Lucía» y «Lucia»). */
+const patronNombre = (t: string) => [...t.normalize('NFD').replace(/\p{M}/gu, '')].map((l) => (VOCALES[l.toLowerCase()] ? `[${VOCALES[l.toLowerCase()]}]` : escapar(l))).join('');
+
 /** Cambia los nombres de la plantilla por «#dorsal». Devuelve cuántas veces cambió algo. */
 export function anonimizar(texto: string, plantilla: { nombre: string; numero: string }[]): { texto: string; cambios: number } {
-  let salida = texto;
+  let salida = texto.normalize('NFC');
   let cambios = 0;
   // Primero los nombres completos y luego sus trozos (de 3 letras o más), de más largo a más corto.
   const partes = plantilla.flatMap((j) => {
@@ -106,8 +110,8 @@ export function anonimizar(texto: string, plantilla: { nombre: string; numero: s
   });
   partes.sort((a, b) => b.t.length - a.t.length);
   for (const { t, marca } of partes) {
-    const re = new RegExp(`(?<![\\p{L}\\p{N}])${escapar(t)}(?![\\p{L}\\p{N}])`, 'giu');
-    salida = salida.replace(re, () => { cambios++; return marca; });
+    const re = new RegExp(`(^|[^\\p{L}\\p{N}])${patronNombre(t)}(?![\\p{L}\\p{N}])`, 'giu');
+    salida = salida.replace(re, (_todo, antes: string) => { cambios++; return antes + marca; });
   }
   return { texto: salida, cambios };
 }
